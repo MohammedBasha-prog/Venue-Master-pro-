@@ -30,3 +30,57 @@ SELECT
     (SELECT COUNT(*) FROM [dbo].[Users] U WHERE U.RoleID = R.RoleID) AS UsersCount
 FROM [dbo].[Roles] R;
 GO
+
+
+
+
+------------ Employees
+create or alter view vw_EmployeesDetails
+as
+select 
+    E.EmployeeID,
+    E.FirstName,
+    E.SecondName,
+    E.ThirdName,
+    E.LastName,
+    dbo.fn_Employees_GetFullName(E.FirstName, E.SecondName, E.ThirdName, E.LastName) AS FullName,
+    E.JobTitle,
+    E.Department,
+    E.Phone,
+    E.BaseSalary,
+    E.HireDate,
+    E.IsActive,
+	CASE WHEN E.IsActive = 1 THEN N'‰‘ÿ' ELSE N'€Ì— ‰‘ÿ' END AS StatusText,
+    U.Username
+FROM [dbo].[Employees] E
+LEFT JOIN [dbo].[Users] U ON E.EmployeeID = U.EmployeeID;
+GO
+
+
+
+
+
+
+
+
+
+
+---------------- Users 
+
+CREATE OR ALTER VIEW [dbo].[vw_UsersDetails]
+AS
+SELECT
+    U.UserID,
+    U.EmployeeID,
+    dbo.fn_Employees_GetFullName(E.FirstName, E.SecondName, E.ThirdName, E.LastName) AS FullName,
+    E.JobTitle,
+    E.Department,
+    U.Username,
+    U.RoleID,
+    R.RoleName,
+    U.IsActive,
+    CASE WHEN U.IsActive = 1 THEN N'‰‘ÿ' ELSE N'€Ì— ‰‘ÿ' END AS StatusText
+FROM [dbo].[Users] U
+INNER JOIN [dbo].[Employees] E ON U.EmployeeID = E.EmployeeID
+INNER JOIN [dbo].[Roles] R ON U.RoleID = R.RoleID;
+GO

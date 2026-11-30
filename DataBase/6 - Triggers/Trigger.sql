@@ -106,3 +106,229 @@ BEGIN
     END
 END
 GO
+
+
+
+
+
+------------------ employees 
+
+
+
+CREATE OR ALTER TRIGGER [dbo].[trg_Employees_DeactivateLinkedUser]
+ON [dbo].[Employees]
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT UPDATE(IsActive)
+        RETURN;
+
+    UPDATE U
+    SET U.IsActive = 0
+    FROM [dbo].[Users] U
+    INNER JOIN inserted I ON U.EmployeeID = I.EmployeeID
+    INNER JOIN deleted D  ON I.EmployeeID = D.EmployeeID
+    WHERE D.IsActive = 1
+      AND I.IsActive = 0;
+END
+GO
+
+
+
+-- ÌÃ» «‰ «⁄œ· «Ê·« «·œ« « «ﬂ““ Ê«÷Ì› «·ﬂ—‰  ÌÊ“—
+-- =============================================
+-- 1.  —Ìﬁ— ≈÷«›… „ÊŸ› (ÌÃ·» —ﬁ„ «·„” Œœ„ „‰ «·Ã·”…)
+-- =============================================
+CREATE OR ALTER TRIGGER [dbo].[trg_Employees_AfterInsert]
+ON [dbo].[Employees]
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @CurrentUserID INT = ISNULL(TRY_CAST(SESSION_CONTEXT(N'CurrentUserID') AS INT), 1);
+
+    INSERT INTO [dbo].[AuditLogs]
+        (UserID, TableName, RecordID, ActionType, OldValues, NewValues, Notes)
+    SELECT
+        @CurrentUserID,
+        'Employees',
+        CAST(I.EmployeeID AS VARCHAR(100)),
+        'INSERT',
+        NULL,
+        N'«·«”„: ' + I.FirstName + N' ' + I.SecondName + N' ' + I.LastName +
+        N' | «·ﬁ”„: ' + I.Department +
+        N' | «·—« »: ' + CAST(I.BaseSalary AS NVARCHAR(50)),
+        N' „  ≈÷«›… „ÊŸ› ÃœÌœ'
+    FROM inserted I;
+END
+GO
+
+-- =============================================
+-- 2.  —Ìﬁ—  ⁄œÌ· „ÊŸ› (ÌÃ·» —ﬁ„ «·„” Œœ„ „‰ «·Ã·”…)
+-- =============================================
+CREATE OR ALTER TRIGGER [dbo].[trg_Employees_AfterUpdate]
+ON [dbo].[Employees]
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @CurrentUserID INT = ISNULL(TRY_CAST(SESSION_CONTEXT(N'CurrentUserID') AS INT), 1);
+
+    INSERT INTO [dbo].[AuditLogs]
+        (UserID, TableName, RecordID, ActionType, OldValues, NewValues, Notes)
+    SELECT
+        @CurrentUserID,
+        'Employees',
+        CAST(I.EmployeeID AS VARCHAR(100)),
+        'UPDATE',
+        N'«·«”„: ' + D.FirstName + N' ' + D.SecondName + N' ' + D.LastName +
+        N' | «·ﬁ”„: ' + D.Department +
+        N' | «·—« »: ' + CAST(D.BaseSalary AS NVARCHAR(50)) +
+        N' | ‰‘ÿ: ' + CAST(D.IsActive AS NVARCHAR(5)),
+        N'«·«”„: ' + I.FirstName + N' ' + I.SecondName + N' ' + I.LastName +
+        N' | «·ﬁ”„: ' + I.Department +
+        N' | «·—« »: ' + CAST(I.BaseSalary AS NVARCHAR(50)) +
+        N' | ‰‘ÿ: ' + CAST(I.IsActive AS NVARCHAR(5)),
+        N' „  ⁄œÌ· »Ì«‰«  «·„ÊŸ›'
+    FROM inserted I
+    INNER JOIN deleted D ON I.EmployeeID = D.EmployeeID;
+
+    --  ⁄ÿÌ· Õ”«» «·„” Œœ„ «·„— »ÿ ≈–« √’»Õ «·„ÊŸ› €Ì— ‰‘ÿ
+    UPDATE U
+    SET U.IsActive = 0
+    FROM [dbo].[Users] U
+    INNER JOIN inserted I ON U.EmployeeID = I.EmployeeID
+    INNER JOIN deleted D  ON I.EmployeeID = D.EmployeeID
+    WHERE D.IsActive = 1 AND I.IsActive = 0;
+END
+GO
+
+-- =============================================
+-- 3.  —Ìﬁ— Õ–› „ÊŸ› (ÌÃ·» —ﬁ„ «·„” Œœ„ „‰ «·Ã·”…)
+-- =============================================
+CREATE OR ALTER TRIGGER [dbo].[trg_Employees_AfterDelete]
+ON [dbo].[Employees]
+AFTER DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @CurrentUserID INT = ISNULL(TRY_CAST(SESSION_CONTEXT(N'CurrentUserID') AS INT), 1);
+
+    INSERT INTO [dbo].[AuditLogs]
+        (UserID, TableName, RecordID, ActionType, OldValues, NewValues, Notes)
+    SELECT
+        @CurrentUserID,
+        'Employees',
+        CAST(D.EmployeeID AS VARCHAR(100)),
+        'DELETE',
+        N'«·«”„: ' + D.FirstName + N' ' + D.SecondName + N' ' + D.LastName +
+        N' | «·ﬁ”„: ' + D.Department +
+        N' | «·Â« ›: ' + D.Phone,
+        NULL,
+        N' „ Õ–› ”Ã· «·„ÊŸ›'
+    FROM deleted D;
+END
+GO
+
+
+
+
+-----------------
+USE VenueMasterProDB;
+GO
+
+-- =============================================
+-- 1.  —Ìﬁ—  ”ÃÌ· ≈÷«›… „” Œœ„ ÃœÌœ
+-- =============================================
+CREATE OR ALTER TRIGGER [dbo].[trg_Users_AfterInsert]
+ON [dbo].[Users]
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @CurrentUserID INT = ISNULL(TRY_CAST(SESSION_CONTEXT(N'CurrentUserID') AS INT), 1);
+
+    INSERT INTO [dbo].[AuditLogs]
+        (UserID, TableName, RecordID, ActionType, OldValues, NewValues, Notes)
+    SELECT
+        @CurrentUserID,
+        'Users',
+        CAST(I.UserID AS VARCHAR(100)),
+        'INSERT',
+        NULL,
+        N'«”„ «·„” Œœ„: ' + I.Username +
+        N' | —ﬁ„ «·„ÊŸ›: ' + CAST(I.EmployeeID AS NVARCHAR(20)) +
+        N' | —ﬁ„ «·œÊ—: ' + CAST(I.RoleID AS NVARCHAR(20)) +
+        N' | ‰‘ÿ: ' + CAST(I.IsActive AS NVARCHAR(5)),
+        N' „  ≈÷«›… Õ”«» „” Œœ„ ÃœÌœ'
+    FROM inserted I;
+END
+GO
+
+-- =============================================
+-- 2.  —Ìﬁ—  ”ÃÌ·  ⁄œÌ· »Ì«‰«  „” Œœ„
+-- =============================================
+CREATE OR ALTER TRIGGER [dbo].[trg_Users_AfterUpdate]
+ON [dbo].[Users]
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @CurrentUserID INT = ISNULL(TRY_CAST(SESSION_CONTEXT(N'CurrentUserID') AS INT), 1);
+
+    INSERT INTO [dbo].[AuditLogs]
+        (UserID, TableName, RecordID, ActionType, OldValues, NewValues, Notes)
+    SELECT
+        @CurrentUserID,
+        'Users',
+        CAST(I.UserID AS VARCHAR(100)),
+        'UPDATE',
+        N'«”„ «·„” Œœ„: ' + D.Username +
+        N' | —ﬁ„ «·„ÊŸ›: ' + CAST(D.EmployeeID AS NVARCHAR(20)) +
+        N' | —ﬁ„ «·œÊ—: ' + CAST(D.RoleID AS NVARCHAR(20)) +
+        N' | ‰‘ÿ: ' + CAST(D.IsActive AS NVARCHAR(5)),
+        N'«”„ «·„” Œœ„: ' + I.Username +
+        N' | —ﬁ„ «·„ÊŸ›: ' + CAST(I.EmployeeID AS NVARCHAR(20)) +
+        N' | —ﬁ„ «·œÊ—: ' + CAST(I.RoleID AS NVARCHAR(20)) +
+        N' | ‰‘ÿ: ' + CAST(I.IsActive AS NVARCHAR(5)) +
+        CASE WHEN D.PasswordHash <> I.PasswordHash THEN N' | ( „  €ÌÌ— ﬂ·„… «·„—Ê—)' ELSE N'' END,
+        N' „  ⁄œÌ· »Ì«‰«  «·„” Œœ„'
+    FROM inserted I
+    INNER JOIN deleted D ON I.UserID = D.UserID;
+END
+GO
+
+-- =============================================
+-- 3.  —Ìﬁ—  ”ÃÌ· Õ–› „” Œœ„
+-- =============================================
+CREATE OR ALTER TRIGGER [dbo].[trg_Users_AfterDelete]
+ON [dbo].[Users]
+AFTER DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @CurrentUserID INT = ISNULL(TRY_CAST(SESSION_CONTEXT(N'CurrentUserID') AS INT), 1);
+
+    INSERT INTO [dbo].[AuditLogs]
+        (UserID, TableName, RecordID, ActionType, OldValues, NewValues, Notes)
+    SELECT
+        @CurrentUserID,
+        'Users',
+        CAST(D.UserID AS VARCHAR(100)),
+        'DELETE',
+        N'«”„ «·„” Œœ„: ' + D.Username +
+        N' | —ﬁ„ «·„ÊŸ›: ' + CAST(D.EmployeeID AS NVARCHAR(20)) +
+        N' | —ﬁ„ «·œÊ—: ' + CAST(D.RoleID AS NVARCHAR(20)),
+        NULL,
+        N' „ Õ–› Õ”«» «·„” Œœ„'
+    FROM deleted D;
+END
+GO

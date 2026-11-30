@@ -1,4 +1,7 @@
-﻿using System.Windows;
+﻿using System;
+using System.Windows;
+using VenueMasterPro.BLL;
+using VenueMasterPro.DAL;
 
 namespace VenueMasterPro
 {
@@ -9,6 +12,22 @@ namespace VenueMasterPro
         public MainWindow()
         {
             InitializeComponent();
+        }
+
+        // قراءة كلمة المرور سواء كانت في حقل PasswordBox أو في حقل النص الظاهر
+        private string _GetEnteredPassword()
+        {
+            if (isPasswordVisible)
+                return txtVisiblePassword.Text;
+            else
+                return txtPassword.Password;
+        }
+
+        // تفريغ حقلي كلمة المرور معاً
+        private void _ClearPasswordFields()
+        {
+            txtPassword.Clear();
+            txtVisiblePassword.Clear();
         }
 
         // زر إغلاق التطبيق
@@ -31,7 +50,7 @@ namespace VenueMasterPro
             }
             else
             {
-                // إخفاء النص (إعادة التشفير)
+                // إخفاء النص
                 txtPassword.Password = txtVisiblePassword.Text;
                 txtVisiblePassword.Visibility = Visibility.Collapsed;
                 txtPassword.Visibility = Visibility.Visible;
@@ -44,20 +63,41 @@ namespace VenueMasterPro
         private void BtnLogin_Click(object sender, RoutedEventArgs e)
         {
             string username = txtUsername.Text.Trim();
-            string password = isPasswordVisible ? txtVisiblePassword.Text.Trim() : txtPassword.Password.Trim();
-
-            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
+            string password = _GetEnteredPassword();
+            
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
             {
-                MessageBox.Show("يرجى إدخال اسم المستخدم وكلمة المرور.", "تنبيه", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("يرجى إدخال اسم المستخدم وكلمة المرور.", "تنبيه",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-
-            MessageBox.Show($"مرحباً بك: {username}", "تسجيل الدخول", MessageBoxButton.OK, MessageBoxImage.Information);
-            // 2. إنشاء كائن من الصفحة الرئيسية
-            MainDashboard dashboard = new MainDashboard();
-
-            // 3. إظهار الصفحة الرئيسية
-            dashboard.Show();
+            
+            try
+            {
+                clsUser loggedInUser = clsUser.GetAuthenticatedUser(username, password);
+            
+                if (loggedInUser == null)
+                {
+                    MessageBox.Show("اسم المستخدم أو كلمة المرور غير صحيحة أو الحساب غير نشط.",
+                        "فشل الدخول", MessageBoxButton.OK, MessageBoxImage.Error);
+                    _ClearPasswordFields();
+                    return;
+                }
+            
+                // حفظ الجلسة وتمرير UserID تلقائياً إلى SESSION_CONTEXT
+                clsUserSession.Login(loggedInUser);
+            
+                // إظهار الصفحة الرئيسية وإغلاق نافذة الدخول
+                MainDashboard dashboard = new MainDashboard();
+                dashboard.Show();
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                clsEventLogger.LogError(ex, nameof(BtnLogin_Click));
+                MessageBox.Show($"حدث خطأ أثناء الاتصال بقاعدة البيانات:\n{ex.Message}",
+                    "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 }

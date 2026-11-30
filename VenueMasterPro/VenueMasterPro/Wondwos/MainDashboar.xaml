@@ -234,6 +234,20 @@
                                                 </Grid>
                                             </Button>
 
+                                          
+
+                                            <!-- إدارة الموظفين -->
+                                            <Button x:Name="btnEmployees" Style="{StaticResource SubMenuButtonStyle}" Margin="0,0,0,2" Click="BtnEmployees_Click">
+                                                <Grid Width="195">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="25"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="👔" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="1" Text="إدارة الموظفين" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="6,0,0,0"/>
+                                                </Grid>
+                                            </Button>
+
                                             <!-- إضافة مستخدم -->
                                             <Button x:Name="btnAddUser" Style="{StaticResource SubMenuButtonStyle}" Margin="0,0,0,2" Click="BtnAddAccount_Click">
                                                 <Grid Width="195">

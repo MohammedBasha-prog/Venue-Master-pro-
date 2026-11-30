@@ -247,6 +247,8 @@ BEGIN
 END
 GO
 
+-------------
+
 CREATE OR ALTER PROCEDURE [dbo].[sp_RolePermissions_SyncForRole]
     @RoleID        INT,
     @PermissionIDs NVARCHAR(MAX)
@@ -292,3 +294,430 @@ BEGIN
     END CATCH
 END
 GO
+
+
+
+
+
+
+
+
+
+
+------------------ employees
+
+-- ÌáÈ ÌãíÚ ÇáãæÙÝíä (Ãæ ÇáäÔØíä ÝÞØ ÍÓÈ @OnlyActive)
+CREATE  PROCEDURE [dbo].[sp_Employees_GetAll]
+    @OnlyActive BIT = 0
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT *
+    FROM [dbo].[vw_EmployeesDetails]
+    WHERE (@OnlyActive = 0 OR IsActive = 1)
+    ORDER BY EmployeeID ASC;
+END
+GO
+
+
+
+
+---------- ÌáÈ ãæÙÝ æÇÍÏ ÈÇáãÚÑøÝ
+CREATE OR ALTER PROCEDURE [dbo].[sp_Employees_GetById]
+    @EmployeeID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        EmployeeID,
+        FirstName,
+        SecondName,
+        ThirdName,
+        LastName,
+        JobTitle,
+        Department,
+        Phone,
+        BaseSalary,
+        HireDate,
+        IsActive
+    FROM [dbo].[Employees]
+    WHERE EmployeeID = @EmployeeID;
+END
+GO
+
+
+
+-- ÅÖÇÝÉ ãæÙÝ ÌÏíÏ
+CREATE OR ALTER PROCEDURE [dbo].[sp_Employees_Insert]
+    @FirstName     NVARCHAR(50),
+    @SecondName    NVARCHAR(50),
+    @ThirdName     NVARCHAR(50) = NULL,
+    @LastName      NVARCHAR(50),
+    @JobTitle      NVARCHAR(100),
+    @Department    NVARCHAR(100),
+    @Phone         VARCHAR(20),
+    @BaseSalary    DECIMAL(18,2),
+    @HireDate      DATE,
+    @IsActive      BIT = 1,
+    @NewEmployeeID INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @NewEmployeeID = -1;
+
+    BEGIN TRY
+        IF dbo.fn_Employees_IsPhoneExistsForInsert(@Phone) = 1
+        BEGIN
+            RAISERROR(N'ÑÞã ÇáåÇÊÝ ãÓÌá áãæÙÝ ÂÎÑ Ýí ÇáäÙÇã.', 16, 1);
+            RETURN;
+        END
+
+        INSERT INTO [dbo].[Employees]
+        (
+            FirstName, SecondName, ThirdName, LastName,
+            JobTitle, Department, Phone, BaseSalary, HireDate, IsActive
+        )
+        VALUES
+        (
+            @FirstName,
+            @SecondName,
+            NULLIF(LTRIM(RTRIM(@ThirdName)), N''),
+            @LastName,
+            @JobTitle,
+            @Department,
+            @Phone,
+            @BaseSalary,
+            @HireDate,
+            @IsActive
+        );
+
+        SET @NewEmployeeID = SCOPE_IDENTITY();
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END
+GO
+
+-- ÊÚÏíá ÈíÇäÇÊ ãæÙÝ
+CREATE OR ALTER PROCEDURE [dbo].[sp_Employees_Update]
+    @EmployeeID INT,
+    @FirstName  NVARCHAR(50),
+    @SecondName NVARCHAR(50),
+    @ThirdName  NVARCHAR(50) = NULL,
+    @LastName   NVARCHAR(50),
+    @JobTitle   NVARCHAR(100),
+    @Department NVARCHAR(100),
+    @Phone      VARCHAR(20),
+    @BaseSalary DECIMAL(18,2),
+    @HireDate   DATE,
+    @IsActive   BIT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        IF dbo.fn_Employees_IsPhoneExistsForUpdate(@EmployeeID, @Phone) = 1
+        BEGIN
+            RAISERROR(N'ÑÞã ÇáåÇÊÝ ãÓÊÎÏã áãæÙÝ ÂÎÑ.', 16, 1);
+            RETURN;
+        END
+
+        UPDATE [dbo].[Employees]
+        SET FirstName  = @FirstName,
+            SecondName = @SecondName,
+            ThirdName  = NULLIF(LTRIM(RTRIM(@ThirdName)), N''),
+            LastName   = @LastName,
+            JobTitle   = @JobTitle,
+            Department = @Department,
+            Phone      = @Phone,
+            BaseSalary = @BaseSalary,
+            HireDate   = @HireDate,
+            IsActive   = @IsActive
+        WHERE EmployeeID = @EmployeeID;
+
+        IF @IsActive = 0
+        BEGIN
+            UPDATE [dbo].[Users]
+            SET IsActive = 0
+            WHERE EmployeeID = @EmployeeID;
+        END
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END
+GO
+
+
+
+-- ÍÐÝ Ãæ ÊÚØíá Âãä ááãæÙÝ
+--scalare ÇÑÌÚäÇ ÓáßÊ áÐÇáß ÓäÊÚÇãá ãÚåÇ ÈÇ    output  åäÇ áã äÌÚ ÇáÏÇáå ÊÑÌÚ 
+CREATE  PROCEDURE [dbo].[sp_Employees_Delete]
+    @EmployeeID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        DECLARE @Affected INT = 0;
+
+        IF EXISTS (SELECT 1 FROM [dbo].[Users] WHERE EmployeeID = @EmployeeID)
+           OR EXISTS (SELECT 1 FROM [dbo].[EmployeeTransactions] WHERE EmployeeID = @EmployeeID)
+           OR EXISTS (SELECT 1 FROM [dbo].[BookingCollaterals] WHERE ReceivedByEmployeeID = @EmployeeID OR ReturnedByEmployeeID = @EmployeeID)
+        BEGIN
+            UPDATE [dbo].[Employees]
+            SET IsActive = 0
+            WHERE EmployeeID = @EmployeeID;
+
+            SET @Affected = @@ROWCOUNT;
+
+            UPDATE [dbo].[Users]
+            SET IsActive = 0
+            WHERE EmployeeID = @EmployeeID;
+        END
+        ELSE
+        BEGIN
+            DELETE FROM [dbo].[Employees]
+            WHERE EmployeeID = @EmployeeID;
+
+            SET @Affected = @@ROWCOUNT;
+        END
+
+        SET NOCOUNT OFF;
+        SELECT @Affected AS RowsAffected;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END
+GO
+
+
+
+
+------------ users 
+USE VenueMasterProDB;
+GO
+
+-- ÌáÈ ÌãíÚ ÇáãÓÊÎÏãíä (Ãæ ÇáäÔØíä ÝÞØ ÍÓÈ @OnlyActive)
+CREATE OR ALTER PROCEDURE [dbo].[sp_Users_GetAll]
+    @OnlyActive BIT = 0
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT *
+    FROM [dbo].[vw_UsersDetails]
+    WHERE (@OnlyActive = 0 OR IsActive = 1)
+    ORDER BY UserID ASC;
+END
+GO
+
+-- ÌáÈ ãÓÊÎÏã æÇÍÏ ÈÇáãÚÑøÝ
+CREATE OR ALTER PROCEDURE [dbo].[sp_Users_GetById]
+    @UserID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        U.UserID,
+        U.EmployeeID,
+        dbo.fn_Employees_GetFullName(E.FirstName, E.SecondName, E.ThirdName, E.LastName) AS FullName,
+        U.Username,
+        U.PasswordHash,
+        U.RoleID,
+        R.RoleName,
+        U.IsActive
+    FROM [dbo].[Users] U
+    INNER JOIN [dbo].[Employees] E ON U.EmployeeID = E.EmployeeID
+    INNER JOIN [dbo].[Roles] R ON U.RoleID = R.RoleID
+    WHERE U.UserID = @UserID;
+END
+GO
+
+-- ÌáÈ ãÓÊÎÏã æÇÍÏ ÈÇÓã ÇáãÓÊÎÏã (áÊÓÌíá ÇáÏÎæá)
+CREATE OR ALTER PROCEDURE [dbo].[sp_Users_GetByUsername]
+    @Username VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        U.UserID,
+        U.EmployeeID,
+        dbo.fn_Employees_GetFullName(E.FirstName, E.SecondName, E.ThirdName, E.LastName) AS FullName,
+        U.Username,
+        U.PasswordHash,
+        U.RoleID,
+        R.RoleName,
+        U.IsActive
+    FROM [dbo].[Users] U
+    INNER JOIN [dbo].[Employees] E ON U.EmployeeID = E.EmployeeID
+    INNER JOIN [dbo].[Roles] R ON U.RoleID = R.RoleID
+    WHERE U.Username = @Username;
+END
+GO
+
+-- ÅÖÇÝÉ ãÓÊÎÏã ÌÏíÏ
+CREATE OR ALTER PROCEDURE [dbo].[sp_Users_Insert]
+    @EmployeeID   INT,
+    @Username     VARCHAR(50),
+    @PasswordHash VARCHAR(255),
+    @RoleID       INT,
+    @IsActive     BIT = 1,
+    @NewUserID    INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @NewUserID = -1;
+
+    BEGIN TRY
+        IF NOT EXISTS (SELECT 1 FROM [dbo].[Employees] WHERE EmployeeID = @EmployeeID)
+        BEGIN
+            RAISERROR(N'ÇáãæÙÝ ÇáãÍÏÏ ÛíÑ ãæÌæÏ.', 16, 1);
+            RETURN;
+        END
+
+        IF dbo.fn_Users_IsEmployeeLinkedForInsert(@EmployeeID) = 1
+        BEGIN
+            RAISERROR(N'åÐÇ ÇáãæÙÝ ãÑÊÈØ ÈÍÓÇÈ ãÓÊÎÏã ãÓÈÞÇð.', 16, 1);
+            RETURN;
+        END
+
+        IF dbo.fn_Users_IsUsernameExistsForInsert(@Username) = 1
+        BEGIN
+            RAISERROR(N'ÇÓã ÇáãÓÊÎÏã ãÓÌá ãÓÈÞÇð Ýí ÇáäÙÇã.', 16, 1);
+            RETURN;
+        END
+
+        IF NOT EXISTS (SELECT 1 FROM [dbo].[Roles] WHERE RoleID = @RoleID)
+        BEGIN
+            RAISERROR(N'ÇáÏæÑ ÇáæÙíÝí ÇáãÍÏÏ ÛíÑ ãæÌæÏ.', 16, 1);
+            RETURN;
+        END
+
+        INSERT INTO [dbo].[Users] (EmployeeID, Username, PasswordHash, RoleID, IsActive)
+        VALUES (@EmployeeID, @Username, @PasswordHash, @RoleID, @IsActive);
+
+        SET @NewUserID = SCOPE_IDENTITY();
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END
+GO
+
+-- ÊÚÏíá ÈíÇäÇÊ ãÓÊÎÏã
+CREATE OR ALTER PROCEDURE [dbo].[sp_Users_Update]
+    @UserID       INT,
+    @EmployeeID   INT,
+    @Username     VARCHAR(50),
+    @PasswordHash VARCHAR(255) = NULL,
+    @RoleID       INT,
+    @IsActive     BIT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        IF NOT EXISTS (SELECT 1 FROM [dbo].[Employees] WHERE EmployeeID = @EmployeeID)
+        BEGIN
+            RAISERROR(N'ÇáãæÙÝ ÇáãÍÏÏ ÛíÑ ãæÌæÏ.', 16, 1);
+            RETURN;
+        END
+
+        IF dbo.fn_Users_IsEmployeeLinkedForUpdate(@UserID, @EmployeeID) = 1
+        BEGIN
+            RAISERROR(N'åÐÇ ÇáãæÙÝ ãÑÊÈØ ÈÍÓÇÈ ãÓÊÎÏã ÂÎÑ.', 16, 1);
+            RETURN;
+        END
+
+        IF dbo.fn_Users_IsUsernameExistsForUpdate(@UserID, @Username) = 1
+        BEGIN
+            RAISERROR(N'ÇÓã ÇáãÓÊÎÏã ãÓÊÎÏã áÍÓÇÈ ÂÎÑ.', 16, 1);
+            RETURN;
+        END
+
+        IF NOT EXISTS (SELECT 1 FROM [dbo].[Roles] WHERE RoleID = @RoleID)
+        BEGIN
+            RAISERROR(N'ÇáÏæÑ ÇáæÙíÝí ÇáãÍÏÏ ÛíÑ ãæÌæÏ.', 16, 1);
+            RETURN;
+        END
+
+        UPDATE [dbo].[Users]
+        SET EmployeeID   = @EmployeeID,
+            Username     = @Username,
+            PasswordHash = CASE
+                             WHEN @PasswordHash IS NULL OR LTRIM(RTRIM(@PasswordHash)) = '' THEN PasswordHash
+                             ELSE @PasswordHash
+                           END,
+            RoleID       = @RoleID,
+            IsActive     = @IsActive
+        WHERE UserID = @UserID;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END
+GO
+
+-- ÍÐÝ ãÓÊÎÏã
+CREATE OR ALTER PROCEDURE [dbo].[sp_Users_Delete]
+    @UserID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        DELETE FROM [dbo].[Users]
+        WHERE UserID = @UserID;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END
+GO
+
+
+
+--
+USE VenueMasterProDB;
+GO
+
+CREATE OR ALTER PROCEDURE [dbo].[sp_Employees_GetAvailableForUser]
+    @IncludeEmployeeID INT = -1
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        E.EmployeeID,
+        dbo.fn_Employees_GetFullName(E.FirstName, E.SecondName, E.ThirdName, E.LastName) AS FullName,
+        E.JobTitle,
+        E.Department
+    FROM [dbo].[Employees] E
+    WHERE E.IsActive = 1
+      AND (
+            NOT EXISTS (SELECT 1 FROM [dbo].[Users] U WHERE U.EmployeeID = E.EmployeeID)
+            OR E.EmployeeID = @IncludeEmployeeID
+          )
+    ORDER BY FullName ASC;
+END
+GO
+

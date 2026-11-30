@@ -72,7 +72,7 @@
                     <!-- اسم المستخدم -->
                     <TextBlock Text="اسم المستخدم" FontSize="11" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,4"/>
                     <Border BorderBrush="#FFCBD5E1" BorderThickness="1" CornerRadius="8" Background="#FFF8FAFC" Height="38" Padding="10,0" Margin="0,0,0,10">
-                        <TextBox x:Name="txtUsername" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center" FontSize="12" Foreground="#FF0F172A"/>
+                        <TextBox x:Name="txtUsername" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center" FontSize="12" Foreground="#FF0F172A" FlowDirection="LeftToRight" Language="en-US"/>
                     </Border>
 
                     <!-- كلمة المرور مع زر إظهار/إخفاء -->
@@ -85,10 +85,10 @@
                             </Grid.ColumnDefinitions>
 
                             <!-- صندوق كلمة المرور المشفرة -->
-                            <PasswordBox x:Name="txtPassword" Grid.Column="0" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center" FontSize="12" Foreground="#FF0F172A"/>
+                            <PasswordBox x:Name="txtPassword" Grid.Column="0" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center" FontSize="12" Foreground="#FF0F172A" FlowDirection="LeftToRight" Language="en-US"/>
 
                             <!-- صندوق نص مرئي (يظهر عند الضغط على العين) -->
-                            <TextBox x:Name="txtVisiblePassword" Grid.Column="0" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center" FontSize="12" Foreground="#FF0F172A" Visibility="Collapsed"/>
+                            <TextBox x:Name="txtVisiblePassword" Grid.Column="0" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center" FontSize="12" Foreground="#FF0F172A" FlowDirection="LeftToRight" Language="en-US" Visibility="Collapsed"/>
 
                             <!-- زر العين لإظهار وإخفاء كلمة المرور -->
                             <Button x:Name="btnShowPassword" Grid.Column="1" Content="👁" Width="30" Height="28" 

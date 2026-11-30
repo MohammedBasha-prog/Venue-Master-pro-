@@ -109,7 +109,7 @@
                     </StackPanel>
 
                     <!-- اسم الصلاحية -->
-                    <TextBlock Text="اسم الصلاحية *" FontSize="12" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,5"/>
+                    <TextBlock Text=" اسم الصلاحية *" FontSize="12" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,5"/>
                     <TextBox x:Name="txtPermissionName" Style="{StaticResource ModernTextBox}" Margin="0,0,0,12"/>
 
                     <!-- الكود البرمجي -->
@@ -194,7 +194,7 @@
 
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="#" Binding="{Binding PermissionID}" Width="45"/>
-                            <DataGridTextColumn Header="اسم الصلاحية" Binding="{Binding PermissionName}" Width="90"/>
+                            <DataGridTextColumn Header="اسم الصلاحية" Binding="{Binding PermissionName}" Width="140"/>
                             <DataGridTextColumn Header="الكود البرمجي" Binding="{Binding PermissionCode}" Width="140"/>
                             <DataGridTextColumn Header="الحالة" Binding="{Binding StatusText}" Width="75"/>
                             <DataGridTextColumn Header="الأدوار" Binding="{Binding AssignedRolesCount}" Width="60"/>

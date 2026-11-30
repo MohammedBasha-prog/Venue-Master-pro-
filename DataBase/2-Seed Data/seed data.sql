@@ -53,14 +53,43 @@ GO
 -- ==========================================================
 -- 5. ÃœÊ· «·„” Œœ„Ì‰ (Users)
 -- ==========================================================
+--SET IDENTITY_INSERT Users ON;
+--GO
+--INSERT INTO Users (UserID, EmployeeID, Username, PasswordHash, RoleID, IsActive) VALUES 
+--(1, 1, 'admin', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c9c', 1, 1),
+--(2, 2, 'accountant', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c9c', 2, 1),
+--(3, 3, 'reception', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c9c', 3, 1);
+--GO
+--SET IDENTITY_INSERT Users OFF;
+--GO
+
+DECLARE @Hash123456 VARCHAR(64) = LOWER(CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', CAST('123456' AS VARCHAR(100))), 2));
+DECLARE @Hash1234   VARCHAR(64) = LOWER(CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', CAST('1234'   AS VARCHAR(100))), 2));
+
 SET IDENTITY_INSERT Users ON;
-GO
-INSERT INTO Users (UserID, EmployeeID, Username, PasswordHash, RoleID, IsActive) VALUES 
-(1, 1, 'admin', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c9c', 1, 1),
-(2, 2, 'accountant', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c9c', 2, 1),
-(3, 3, 'reception', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c9c', 3, 1);
-GO
-SET IDENTITY_INSERT Users OFF;
+
+-- 1. admin (ﬂ·„… «·”—: 123456)
+IF EXISTS (SELECT 1 FROM Users WHERE UserID = 1)
+    UPDATE Users SET Username = 'admin', PasswordHash = @Hash123456, RoleID = 1, IsActive = 1 WHERE UserID = 1;
+ELSE
+    INSERT INTO Users (UserID, EmployeeID, Username, PasswordHash, RoleID, IsActive)
+    VALUES (1, 1, 'admin', @Hash123456, 1, 1);
+
+-- 2. accountant (ﬂ·„… «·”—: 123456)
+IF EXISTS (SELECT 1 FROM Users WHERE UserID = 2)
+    UPDATE Users SET Username = 'accountant', PasswordHash = @Hash123456, RoleID = 2, IsActive = 1 WHERE UserID = 2;
+ELSE
+    INSERT INTO Users (UserID, EmployeeID, Username, PasswordHash, RoleID, IsActive)
+    VALUES (2, 2, 'accountant', @Hash123456, 2, 1);
+
+-- 3. reception (ﬂ·„… «·”—: 123456)
+IF EXISTS (SELECT 1 FROM Users WHERE UserID = 3)
+    UPDATE Users SET Username = 'reception', PasswordHash = @Hash123456, RoleID = 3, IsActive = 1 WHERE UserID = 3;
+ELSE
+    INSERT INTO Users (UserID, EmployeeID, Username, PasswordHash, RoleID, IsActive)
+    VALUES (3, 3, 'reception', @Hash123456, 3, 1);
+
+
 GO
 
 -- ==========================================================
@@ -179,5 +208,6 @@ INSERT INTO PaymentMethods (PaymentMethodID, PaymentMethodName, Description) VAL
 GO
 SET IDENTITY_INSERT PaymentMethods OFF;
 GO
+
 
 

@@ -69,3 +69,136 @@ BEGIN
     RETURN @HasPerm;
 END
 GO
+
+
+
+
+--------------Employees
+-- œ«·… «· Õﬁﬁ „‰  ﬂ—«— —ﬁ„ «·Â« › ⁄‰œ «·≈÷«›…
+CREATE OR ALTER FUNCTION [dbo].[fn_Employees_IsPhoneExistsForInsert]
+(
+    @Phone VARCHAR(20)
+)
+RETURNS BIT
+AS
+BEGIN
+    IF EXISTS (SELECT 1 FROM [dbo].[Employees] WHERE Phone = @Phone)
+        RETURN 1;
+
+    RETURN 0;
+END
+GO
+
+
+
+-- œ«·… «· Õﬁﬁ „‰  ﬂ—«— —ﬁ„ «·Â« › ⁄‰œ «· ⁄œÌ·
+CREATE OR ALTER FUNCTION [dbo].[fn_Employees_IsPhoneExistsForUpdate]
+(
+    @EmployeeID INT,
+    @Phone      VARCHAR(20)
+)
+RETURNS BIT
+AS
+BEGIN
+    IF EXISTS (SELECT 1 FROM [dbo].[Employees] WHERE Phone = @Phone AND EmployeeID <> @EmployeeID)
+        RETURN 1;
+
+    RETURN 0;
+END
+GO
+
+-- œ«·…  Ã„Ì⁄ «·«”„ «·ﬂ«„· ··„ÊŸ›
+CREATE OR ALTER FUNCTION [dbo].[fn_Employees_GetFullName]
+(
+    @FirstName  NVARCHAR(50),
+    @SecondName NVARCHAR(50),
+    @ThirdName  NVARCHAR(50),
+    @LastName   NVARCHAR(50)
+)
+RETURNS NVARCHAR(220)
+AS
+BEGIN
+    RETURN LTRIM(RTRIM(
+        CONCAT_WS(
+            N' ',
+            NULLIF(LTRIM(RTRIM(@FirstName)), N''),
+            NULLIF(LTRIM(RTRIM(@SecondName)), N''),
+            NULLIF(LTRIM(RTRIM(@ThirdName)), N''),
+            NULLIF(LTRIM(RTRIM(@LastName)), N'')
+        )
+    ));
+END
+GO
+
+
+
+
+
+---------- users 
+
+-- «· Õﬁﬁ „‰  ﬂ—«— «”„ «·„” Œœ„ ⁄‰œ «·≈÷«›…
+CREATE OR ALTER FUNCTION [dbo].[fn_Users_IsUsernameExistsForInsert]
+(
+    @Username VARCHAR(50)
+)
+RETURNS BIT
+AS
+BEGIN
+    IF EXISTS (SELECT 1 FROM [dbo].[Users] WHERE Username = @Username)
+        RETURN 1;
+
+    RETURN 0;
+END
+GO
+
+
+-- «· Õﬁﬁ „‰ √‰ «·„ÊŸ› ·Ì” „— »ÿ« »Õ”«» „” Œœ„ ¬Œ— ⁄‰œ «·≈÷«›…
+CREATE OR ALTER FUNCTION [dbo].[fn_Users_IsEmployeeLinkedForInsert]
+(
+    @EmployeeID INT
+)
+RETURNS BIT
+AS
+BEGIN
+    IF EXISTS (SELECT 1 FROM [dbo].[Users] WHERE EmployeeID = @EmployeeID)
+        RETURN 1;
+
+    RETURN 0;
+END
+GO
+
+
+
+-- «· Õﬁﬁ „‰ √‰ «·„ÊŸ› ·Ì” „— »ÿ« »Õ”«» „” Œœ„ ¬Œ— ⁄‰œ «· ⁄œÌ·
+CREATE OR ALTER FUNCTION [dbo].[fn_Users_IsEmployeeLinkedForUpdate]
+(
+    @UserID     INT,
+    @EmployeeID INT
+)
+RETURNS BIT
+AS
+BEGIN
+    IF EXISTS (SELECT 1 FROM [dbo].[Users] WHERE EmployeeID = @EmployeeID AND UserID <> @UserID)
+        RETURN 1;
+
+    RETURN 0;
+END
+GO
+
+
+
+-- «· Õﬁﬁ „‰ √‰ «·„ÊŸ› ·Ì” „— »ÿ« »Õ”«» „” Œœ„ ¬Œ— ⁄‰œ «· ⁄œÌ·
+CREATE OR ALTER FUNCTION [dbo].[fn_Users_IsEmployeeLinkedForUpdate]
+(
+    @UserID     INT,
+    @EmployeeID INT
+)
+RETURNS BIT
+AS
+BEGIN
+    IF EXISTS (SELECT 1 FROM [dbo].[Users] WHERE EmployeeID = @EmployeeID AND UserID <> @UserID)
+        RETURN 1;
+
+    RETURN 0;
+END
+GO

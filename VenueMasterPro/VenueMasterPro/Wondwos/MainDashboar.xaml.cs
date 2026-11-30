@@ -2,12 +2,12 @@
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using VenueMasterPro.BLL;
 
 namespace VenueMasterPro
 {
     public partial class MainDashboard : Window
     {
-        private bool isAdmin = true;
         private Button _currentActiveButton = null;
 
         public MainDashboard()
@@ -15,6 +15,29 @@ namespace VenueMasterPro
             InitializeComponent();
             CheckUserRole();
             LoadDefaultDashboard();
+        }
+
+        // التحقق من الصلاحيات لإظهار أو إخفاء الأزرار حسب المستخدم الحالي
+        private void CheckUserRole()
+        {
+            if (btnAddUser != null)
+            {
+                if (clsUserSession.HasPermission("USERS_VIEW"))
+                    btnAddUser.Visibility = Visibility.Visible;
+                else
+                    btnAddUser.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        // دالة مساعدة للتحقق من صلاحية فتح شاشة معينة وعرض رسالة تنبيه إذا لم تتوفر
+        private bool _CanOpenScreen(string permissionCode, string screenName)
+        {
+            if (clsUserSession.HasPermission(permissionCode))
+                return true;
+
+            MessageBox.Show($"ليس لديك صلاحية للوصول إلى {screenName}.",
+                "صلاحية غير متوفرة", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
         }
 
         private void LoadDefaultDashboard()
@@ -86,29 +109,38 @@ namespace VenueMasterPro
             }
         }
 
-        private void CheckUserRole()
-        {
-            if (btnAddUser != null)
-                btnAddUser.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
-        }
-
         private void BtnPermissions_Click(object sender, RoutedEventArgs e)
         {
+            if (!_CanOpenScreen("PERMISSIONS_MANAGE", "إدارة الصلاحيات"))
+                return;
+
             MainContentArea.Content = new ucPermissionsManagement();
             HighlightActiveButton(btnPermissions);
         }
 
         private void BtnRoles_Click(object sender, RoutedEventArgs e)
         {
+            if (!_CanOpenScreen("ROLES_MANAGE", "إدارة الأدوار"))
+                return;
+
             MainContentArea.Content = new ucRolesManagement();
             HighlightActiveButton(btnRoles);
         }
 
         private void BtnAddAccount_Click(object sender, RoutedEventArgs e)
-            => MessageBox.Show("فتح شاشة إضافة مستخدم جديد...", "إعدادات النظام", MessageBoxButton.OK, MessageBoxImage.Information);
+        {
+            if (!_CanOpenScreen("USERS_VIEW", "إدارة المستخدمين"))
+                return;
+
+            MainContentArea.Content = new ucUsersManagement();
+            HighlightActiveButton(sender as Button);
+        }
 
         private void BtnEditAccount_Click(object sender, RoutedEventArgs e)
-            => MessageBox.Show("تعديل الحساب", "إدارة الحساب", MessageBoxButton.OK, MessageBoxImage.Information);
+        {
+            MainContentArea.Content = new ucUsersManagement(clsUserSession.CurrentUserID);
+            HighlightActiveButton(sender as Button);
+        }
 
         private void HeaderGrid_MouseDown(object sender, MouseButtonEventArgs e)
         {
@@ -124,13 +156,22 @@ namespace VenueMasterPro
 
         private void BtnLogout_Click(object sender, RoutedEventArgs e)
         {
+            // تفريغ جلسة المستخدم الحالي وإعادة رقم الجلسة إلى 1
+            clsUserSession.Logout();
+
             new MainWindow().Show();
             this.Close();
         }
 
-
         ////////////////////
-        
-       
+
+        private void BtnEmployees_Click(object sender, RoutedEventArgs e)
+        {
+            if (!_CanOpenScreen("EMPLOYEES_VIEW", "إدارة الموظفين"))
+                return;
+
+            MainContentArea.Content = new ucEmployeesManagement();
+            HighlightActiveButton(sender as Button);
+        }
     }
 }

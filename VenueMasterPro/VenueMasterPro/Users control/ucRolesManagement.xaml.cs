@@ -270,7 +270,8 @@ namespace VenueMasterPro
         // يحدّد أو يلغي تحديد جميع الصلاحيات الظاهرة حالياً في القائمة ثم يحدّث العداد.
         private void ChkSelectAllPermissions_Click(object sender, RoutedEventArgs e)
         {
-            if (_dtPermissionsMatrix == null) return;
+            if (_dtPermissionsMatrix == null)
+                return;
 
             bool isChecked = chkSelectAllPermissions.IsChecked == true;
             foreach (DataRowView rowView in _dtPermissionsMatrix.DefaultView)
