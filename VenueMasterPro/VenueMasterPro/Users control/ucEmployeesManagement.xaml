@@ -4,20 +4,20 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              mc:Ignorable="d" 
-             d:DesignHeight="640" d:DesignWidth="960"
+             d:DesignHeight="680" d:DesignWidth="920"
+             Background="Transparent"
              FlowDirection="RightToLeft"
              Loaded="UserControl_Loaded">
 
     <UserControl.Resources>
-        <!-- ستايل مربعات النصوص -->
         <Style x:Key="ModernTextBox" TargetType="TextBox">
-            <Setter Property="Height" Value="38"/>
+            <Setter Property="Height" Value="34"/>
             <Setter Property="Padding" Value="10,0"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Background" Value="#FFFFFFFF"/>
             <Setter Property="BorderBrush" Value="#FFCBD5E1"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
@@ -38,18 +38,17 @@
             </Setter>
         </Style>
 
-        <!-- ستايل الأزرار الرئيسية -->
         <Style x:Key="PrimaryButton" TargetType="Button">
             <Setter Property="Background" Value="#FF2563EB"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Height" Value="40"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Height" Value="35"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="15,0">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="14,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -63,14 +62,18 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Background="Transparent" Margin="16">
+    <Grid Background="Transparent" Margin="4">
         <Grid.RowDefinitions>
+            <!-- 1. الترويسة -->
             <RowDefinition Height="Auto"/>
+            <!-- 2. نموذج الإضافة والتعديل -->
+            <RowDefinition Height="Auto"/>
+            <!-- 3. جدول الموظفين والبحث (يتمدد ليملأ باقي الشاشة) -->
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- 1. ترويسة الصفحة (اللوغو والعنوان والوصف في اليمين = Column 0، والعداد في اليسار = Column 2) -->
-        <Border Grid.Row="0" Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="12" Padding="18,14" Margin="6,0,-6,15">
+        <!-- ================= 1. ترويسة الصفحة ================= -->
+        <Border Grid.Row="0" Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="12" Padding="14,9" Margin="0,0,0,8">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -78,233 +81,263 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- اللوقو والعنوان والوصف (يمين النافذة في RTL) -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="40" Height="40" CornerRadius="10" Background="#FFE0F2FE" Margin="0,0,12,0">
-                        <TextBlock Text="👔" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border Width="34" Height="34" CornerRadius="9" Background="#FFE0F2FE" Margin="0,0,10,0">
+                        <TextBlock Text="👔" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="إدارة الموظفين والكوادر" FontSize="17" FontWeight="Bold" Foreground="#FF1E3A8A"/>
-                        <TextBlock Text="إضافة وتعديل بيانات الموظفين والرواتب وحالة العمل" FontSize="12" Foreground="#FF64748B"/>
+                        <TextBlock Text="إدارة الموظفين والكوادر" FontSize="15" FontWeight="Bold" Foreground="#FF1E3A8A"/>
+                        <TextBlock Text="إضافة وتعديل وبحث بيانات الموظفين والرواتب " FontSize="11" Foreground="#FF64748B"/>
                     </StackPanel>
                 </StackPanel>
 
-                <!-- عداد الموظفين (يسار النافذة في RTL) -->
-                <Border Grid.Column="2" VerticalAlignment="Center" Background="#FFEFF6FF" BorderBrush="#FFBFDBFE" BorderThickness="1" CornerRadius="8" Padding="14,7">
-                    <TextBlock x:Name="lblTotalEmployeesCount" Text="إجمالي الموظفين: 0" FontSize="12" FontWeight="SemiBold" Foreground="#FF1E40AF"/>
-                </Border>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#FFEFF6FF" BorderBrush="#FFBFDBFE" BorderThickness="1" CornerRadius="8" Padding="12,5" Margin="0,0,8,0">
+                        <TextBlock x:Name="lblTotalEmployeesCount" Text="إجمالي الموظفين: 0" FontSize="12" FontWeight="SemiBold" Foreground="#FF1E40AF"/>
+                    </Border>
+
+                    <Button x:Name="btnBackToUsers"
+                            Content="↩️ رجوع"
+                            Height="30"
+                            Padding="12,0"
+                            Cursor="Hand"
+                            Visibility="Collapsed"
+                            Background="#FFF1F5F9"
+                            Foreground="#FF334155"
+                            BorderBrush="#FFCBD5E1"
+                            BorderThickness="1"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Click="BtnBackToUsers_Click">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="8"/>
+                            </Style>
+                        </Button.Resources>
+                    </Button>
+                </StackPanel>
             </Grid>
         </Border>
 
-        <!-- 2. المحتوى الرئيسي (نموذج الإدخال يمين + الجدول يسار) -->
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="340"/>
-                <ColumnDefinition Width="15"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
+        <!-- ================= 2. بطاقة النموذج (إضافة / تعديل) ================= -->
+        <Border Grid.Row="1" Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,0,8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-            <!-- أ. بطاقة الإضافة والتعديل -->
-            <Border Grid.Column="0" Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="12" Padding="18" Grid.ColumnSpan="2" Margin="6,0,9,0">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel>
-                        <TextBlock x:Name="lblFormTitle" Text="➕ إضافة موظف جديد" FontSize="15" FontWeight="Bold" Foreground="#FF1E3A8A" Margin="0,0,0,15"/>
+                <!-- شريط حالة النموذج -->
+                <Grid Grid.Row="0" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                        <!-- رقم الموظف (للعرض فقط عند التعديل) -->
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                            <TextBlock Text="رقم الموظف:" FontSize="12" Foreground="#FF64748B" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="lblEmployeeID" Text="[جديد]" FontSize="12" FontWeight="Bold" Foreground="#FF2563EB" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="lblFormTitle" Grid.Column="0" Text="📝 بيانات الموظف (إضافة جديد)"
+                               FontSize="13.5" FontWeight="Bold" Foreground="#FF1E3A8A" VerticalAlignment="Center"/>
+
+                    <Border Grid.Column="2" Background="#FFF8FAFC" BorderBrush="#FFCBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,3">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="رقم الموظف: " FontSize="11.5" Foreground="#FF64748B"/>
+                            <TextBlock x:Name="lblEmployeeID" Text="[جديد]" FontSize="11.5" FontWeight="Bold" Foreground="#FF2563EB"/>
                         </StackPanel>
+                    </Border>
+                </Grid>
 
-                        <!-- الاسم الأول والثاني -->
-                        <Grid Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="10"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
+                <!-- الصف 1: الأسماء الثلاثة -->
+                <Grid Grid.Row="1" Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="الاسم الأول *" FontSize="12" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,5"/>
-                                <TextBox x:Name="txtFirstName" Style="{StaticResource ModernTextBox}"/>
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="الاسم الثاني *" FontSize="12" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,5"/>
-                                <TextBox x:Name="txtSecondName" Style="{StaticResource ModernTextBox}"/>
-                            </StackPanel>
-                        </Grid>
-
-                        <!-- الاسم الثالث واللقب -->
-                        <Grid Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="10"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="الاسم الثالث" FontSize="12" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,5"/>
-                                <TextBox x:Name="txtThirdName" Style="{StaticResource ModernTextBox}"/>
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="اللقب *" FontSize="12" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,5"/>
-                                <TextBox x:Name="txtLastName" Style="{StaticResource ModernTextBox}"/>
-                            </StackPanel>
-                        </Grid>
-
-                        <!-- المسمى الوظيفي -->
-                        <TextBlock Text="المسمى الوظيفي *" FontSize="12" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,5"/>
-                        <TextBox x:Name="txtJobTitle" Style="{StaticResource ModernTextBox}" Margin="0,0,0,12"/>
-
-                        <!-- القسم -->
-                        <TextBlock Text="القسم *" FontSize="12" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,5"/>
-                        <TextBox x:Name="txtDepartment" Style="{StaticResource ModernTextBox}" Margin="0,0,0,12"/>
-
-                        <!-- رقم الهاتف والراتب الأساسي -->
-                        <Grid Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="10"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="رقم الهاتف *" FontSize="12" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,5"/>
-                                <TextBox x:Name="txtPhone" Style="{StaticResource ModernTextBox}" FlowDirection="LeftToRight"/>
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="الراتب الأساسي *" FontSize="12" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,5"/>
-                                <TextBox x:Name="txtBaseSalary" Style="{StaticResource ModernTextBox}" FlowDirection="LeftToRight" Text="0"/>
-                            </StackPanel>
-                        </Grid>
-
-                        <!-- تاريخ التعيين -->
-                        <TextBlock Text="تاريخ التعيين *" FontSize="12" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,5"/>
-                        <DatePicker x:Name="dpHireDate" Height="38" VerticalContentAlignment="Center"
-                                    BorderBrush="#FFCBD5E1" Background="#FFFFFFFF" Margin="0,0,0,12"/>
-
-                        <!-- حالة التفعيل -->
-                        <CheckBox x:Name="chkIsActive" Content="الموظف نشط على رأس العمل" IsChecked="True" 
-                                  FontSize="13" Foreground="#FF334155" Margin="0,4,0,20" Cursor="Hand"/>
-
-                        <!-- أزرار الحفظ والإلغاء -->
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="10"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Button x:Name="btnSave" Grid.Column="0" Content="💾 حفظ البيانات" Style="{StaticResource PrimaryButton}" Click="BtnSave_Click"/>
-
-                            <Button x:Name="btnClear" Grid.Column="2" Content="🔄 جديد" Height="40" Padding="14,0" Cursor="Hand"
-                                    Background="#FFF1F5F9" Foreground="#FF475569" BorderBrush="#FFCBD5E1" BorderThickness="1" Click="BtnClear_Click">
-                                <Button.Resources>
-                                    <Style TargetType="Border">
-                                        <Setter Property="CornerRadius" Value="8"/>
-                                    </Style>
-                                </Button.Resources>
-                            </Button>
-                        </Grid>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="الاسم الأول *" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,3"/>
+                        <TextBox x:Name="txtFirstName" Style="{StaticResource ModernTextBox}"/>
                     </StackPanel>
-                </ScrollViewer>
-            </Border>
 
-            <!-- ب. بطاقة عرض الموظفين والبحث -->
-            <Border Grid.Column="2" Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="12" Padding="18" Margin="4,0,-4,0">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="12"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="الاسم الثاني *" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,3"/>
+                        <TextBox x:Name="txtSecondName" Style="{StaticResource ModernTextBox}"/>
+                    </StackPanel>
 
-                    <!-- شريط البحث والفلترة -->
-                    <Grid Grid.Row="0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="12"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="الاسم الثالث" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,3"/>
+                        <TextBox x:Name="txtThirdName" Style="{StaticResource ModernTextBox}"/>
+                    </StackPanel>
 
-                        <Grid Grid.Column="0">
-                            <TextBox x:Name="txtSearchEmployees" Style="{StaticResource ModernTextBox}" TextChanged="TxtSearchEmployees_TextChanged"/>
-                            <TextBlock Text="بحث باسم الموظف أو الهاتف أو المسمى الوظيفي..."
-                                       Foreground="#FF94A3B8" FontSize="12"
-                                       IsHitTestVisible="False" VerticalAlignment="Center" Margin="12,0">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Text, ElementName=txtSearchEmployees}" Value="">
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                        </Grid>
+                    <StackPanel Grid.Column="6">
+                        <TextBlock Text="اللقب *" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,3"/>
+                        <TextBox x:Name="txtLastName" Style="{StaticResource ModernTextBox}"/>
+                    </StackPanel>
+                </Grid>
 
-                        <CheckBox x:Name="chkOnlyActiveEmployees" Grid.Column="2" Content="النشطون فقط" VerticalAlignment="Center"
-                                  FontSize="12" Foreground="#FF475569" Checked="FilterEmployees_Changed" Unchecked="FilterEmployees_Changed"/>
+                <!-- الصف 2: بيانات الوظيفة والراتب والتاريخ -->
+                <Grid Grid.Row="2" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="المسمى الوظيفي *" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,3"/>
+                        <TextBox x:Name="txtJobTitle" Style="{StaticResource ModernTextBox}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="القسم *" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,3"/>
+                        <TextBox x:Name="txtDepartment" Style="{StaticResource ModernTextBox}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="رقم الهاتف *" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,3"/>
+                        <TextBox x:Name="txtPhone" Style="{StaticResource ModernTextBox}" FlowDirection="LeftToRight"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="6">
+                        <TextBlock Text="الراتب الأساسي *" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,3"/>
+                        <TextBox x:Name="txtBaseSalary" Style="{StaticResource ModernTextBox}" FlowDirection="LeftToRight" Text="0"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="8">
+                        <TextBlock Text="تاريخ التعيين *" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,3"/>
+                        <DatePicker x:Name="dpHireDate" Height="34" VerticalContentAlignment="Center"
+                                    BorderBrush="#FFCBD5E1" Background="#FFFFFFFF"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- الصف 3: حالة النشاط وأزرار الحفظ والإلغاء -->
+                <Grid Grid.Row="3">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Background="#FFF8FAFC" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="8" Padding="12,6">
+                        <CheckBox x:Name="chkIsActive" Content="الموظف نشط على رأس العمل" IsChecked="True" 
+                                  FontSize="12.5" FontWeight="SemiBold" Foreground="#FF334155" Cursor="Hand" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button x:Name="btnSave" Content="💾 حفظ البيانات" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="BtnSave_Click"/>
+
+                        <Button x:Name="btnCancel" Content="إلغاء / تفريغ" Height="35" Padding="14,0" Cursor="Hand"
+                                Background="#FFF1F5F9" Foreground="#FF475569" BorderBrush="#FFCBD5E1" BorderThickness="1" Click="BtnCancel_Click">
+                            <Button.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="8"/>
+                                </Style>
+                            </Button.Resources>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- ================= 3. بطاقة عرض الموظفين والبحث ================= -->
+        <Border Grid.Row="2" Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="12" Padding="12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="8"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- شريط البحث والفلترة -->
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Grid.Column="0">
+                        <TextBox x:Name="txtSearchEmployees" Style="{StaticResource ModernTextBox}" TextChanged="TxtSearchEmployees_TextChanged"/>
+                        <TextBlock Text="بحث باسم الموظف أو الهاتف أو المسمى الوظيفي أو القسم..."
+                                   Foreground="#FF94A3B8" FontSize="12"
+                                   IsHitTestVisible="False" VerticalAlignment="Center" Margin="12,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=txtSearchEmployees}" Value="">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </Grid>
 
-                    <!-- جدول البيانات مع شريط تمرير واضح -->
-                    <ScrollViewer Grid.Row="2"
-                                  HorizontalScrollBarVisibility="Auto"
-                                  VerticalScrollBarVisibility="Auto"
-                                  CanContentScroll="True">
-                        <DataGrid x:Name="dgvEmployees"
-                                  AutoGenerateColumns="False" IsReadOnly="True"
-                                  SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
-                                  HeadersVisibility="Column"
-                                  GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#FFF1F5F9"
-                                  Background="White" BorderBrush="#FFE2E8F0" BorderThickness="1"
-                                  RowHeight="38" ColumnHeaderHeight="38"
-                                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                  ScrollViewer.VerticalScrollBarVisibility="Auto">
-                            <DataGrid.ColumnHeaderStyle>
-                                <Style TargetType="DataGridColumnHeader">
-                                    <Setter Property="Background" Value="#FFF8FAFC"/>
-                                    <Setter Property="Foreground" Value="#FF1E3A8A"/>
-                                    <Setter Property="FontWeight" Value="Bold"/>
-                                    <Setter Property="Padding" Value="10,0"/>
-                                    <Setter Property="BorderBrush" Value="#FFE2E8F0"/>
-                                    <Setter Property="BorderThickness" Value="0,0,1,1"/>
-                                </Style>
-                            </DataGrid.ColumnHeaderStyle>
-
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="#" Binding="{Binding EmployeeID}" Width="55"/>
-                                <DataGridTextColumn Header="الاسم الكامل" Binding="{Binding FullName}" Width="200"/>
-                                <DataGridTextColumn Header="المسمى الوظيفي" Binding="{Binding JobTitle}" Width="135"/>
-                                <DataGridTextColumn Header="القسم" Binding="{Binding Department}" Width="115"/>
-                                <DataGridTextColumn Header="الهاتف" Binding="{Binding Phone}" Width="110"/>
-                                <DataGridTextColumn Header="الراتب" Binding="{Binding BaseSalary, StringFormat={}{0:N2}}" Width="100"/>
-                                <DataGridTextColumn Header="الحالة" Binding="{Binding StatusText}" Width="80"/>
-                                <DataGridTextColumn Header="المستخدم" Binding="{Binding Username}" Width="105"/>
-
-                                <!-- عمود الإجراءات (تعديل / حذف) -->
-                                <DataGridTemplateColumn Header="إجراءات" Width="95">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                <Button Content="✏️" ToolTip="تعديل" Background="Transparent" BorderThickness="0" 
-                                                        Cursor="Hand" Margin="3,0" Click="BtnGridEdit_Click"/>
-                                                <Button Content="🗑️" ToolTip="حذف / تعطيل" Background="Transparent" BorderThickness="0" 
-                                                        Cursor="Hand" Margin="3,0" Click="BtnGridDelete_Click"/>
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </ScrollViewer>
+                    <CheckBox x:Name="chkOnlyActiveEmployees" Grid.Column="2" Content="عرض النشطين فقط" VerticalAlignment="Center"
+                              FontSize="12.5" FontWeight="SemiBold" Foreground="#FF475569" Cursor="Hand"
+                              Checked="FilterEmployees_Changed" Unchecked="FilterEmployees_Changed"/>
                 </Grid>
-            </Border>
-        </Grid>
+
+                <!-- جدول الموظفين المتجاوب -->
+                <DataGrid Grid.Row="2" x:Name="dgvEmployees"
+                          AutoGenerateColumns="False" IsReadOnly="True"
+                          SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#FFF1F5F9"
+                          Background="White" BorderBrush="#FFE2E8F0" BorderThickness="1"
+                          RowHeight="36" ColumnHeaderHeight="36"
+                          HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="#FFF8FAFC"/>
+                            <Setter Property="Foreground" Value="#FF1E3A8A"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+                            <Setter Property="Padding" Value="10,0"/>
+                            <Setter Property="BorderBrush" Value="#FFE2E8F0"/>
+                            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="#" Binding="{Binding EmployeeID}" Width="50"/>
+                        <DataGridTextColumn Header="الاسم الكامل" Binding="{Binding FullName}" Width="*"/>
+                        <DataGridTextColumn Header="المسمى الوظيفي" Binding="{Binding JobTitle}" Width="135"/>
+                        <DataGridTextColumn Header="القسم" Binding="{Binding Department}" Width="105"/>
+                        <DataGridTextColumn Header="الهاتف" Binding="{Binding Phone}" Width="115"/>
+                        <DataGridTextColumn Header="الراتب الأساسي" Binding="{Binding BaseSalary, StringFormat={}{0:N2}}" Width="115"/>
+                        <DataGridTextColumn Header="الحالة" Binding="{Binding StatusText}" Width="80"/>
+                        <DataGridTextColumn Header="حساب المستخدم" Binding="{Binding Username}" Width="125"/>
+
+                        <DataGridTemplateColumn Header="إجراءات" Width="100">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Button Content="✏️" ToolTip="تعديل بيانات الموظف" Background="Transparent" BorderThickness="0" 
+                                                FontSize="14" Cursor="Hand" Margin="4,0" Click="BtnGridEdit_Click"/>
+                                        <Button Content="🗑️" ToolTip="حذف / تعطيل" Background="Transparent" BorderThickness="0" 
+                                                FontSize="14" Cursor="Hand" Margin="4,0" Click="BtnGridDelete_Click"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
     </Grid>
 </UserControl>

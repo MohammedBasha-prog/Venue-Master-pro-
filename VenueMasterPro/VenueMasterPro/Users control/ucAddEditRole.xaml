@@ -1,0 +1,287 @@
+﻿<UserControl x:Class="VenueMasterPro.ucAddEditRole"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="920"
+             Background="Transparent"
+             FlowDirection="RightToLeft"
+             Loaded="UserControl_Loaded">
+
+    <UserControl.Resources>
+        <Style x:Key="ModernTextBox" TargetType="TextBox">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="#FFFFFFFF"/>
+            <Setter Property="BorderBrush" Value="#FFCBD5E1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="2"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter Property="BorderBrush" Value="#FF3B82F6"/>
+                                <Setter Property="BorderThickness" Value="1.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#FF2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="18,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#FF1D4ED8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Background="Transparent" Margin="4">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 1. ترويسة الصفحة -->
+        <Border Grid.Row="0" Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="12" Padding="14,10" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="36" Height="36" CornerRadius="9" Background="#FFE0F2FE" Margin="0,0,10,0">
+                        <TextBlock Text="🔑" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="lblFormTitle" Text="إضافة دور وظيفي جديد" FontSize="15.5" FontWeight="Bold" Foreground="#FF1E3A8A"/>
+                        <TextBlock Text="إدخال بيانات الدور الوظيفي وتحديد الصلاحيات المرتبطة به" FontSize="11.5" Foreground="#FF64748B"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#FFEFF6FF" BorderBrush="#FFBFDBFE" BorderThickness="1" CornerRadius="8" Padding="12,6" Margin="0,0,10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="رقم الدور: " FontSize="12" Foreground="#FF64748B"/>
+                            <TextBlock x:Name="lblRoleID" Text="[جديد]" FontSize="12" FontWeight="Bold" Foreground="#FF2563EB"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Button x:Name="btnBack" Content="↩️ رجوع للجدول" Height="36" Padding="12,0" Cursor="Hand"
+                            Background="#FFF1F5F9" Foreground="#FF334155" BorderBrush="#FFCBD5E1" BorderThickness="1" Click="BtnBack_Click">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="8"/>
+                            </Style>
+                        </Button.Resources>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 2. بطاقة النموذج -->
+        <Border Grid.Row="1" Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="12" Padding="16">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- بيانات الدور الأساسية -->
+                <Grid Grid.Row="0" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.2*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="1.8*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="اسم الدور الوظيفي *" FontSize="12" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,4"/>
+                        <TextBox x:Name="txtRoleName" Style="{StaticResource ModernTextBox}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="وصف المهام والمسؤوليات" FontSize="12" FontWeight="SemiBold" Foreground="#FF334155" Margin="0,0,0,4"/>
+                        <TextBox x:Name="txtDescription" Style="{StaticResource ModernTextBox}"/>
+                    </StackPanel>
+
+                    <CheckBox x:Name="chkIsActive" Grid.Column="4" Content="الدور مفعل ونشط" IsChecked="True"
+                              FontSize="12.5" FontWeight="SemiBold" Foreground="#FF334155" VerticalAlignment="Bottom" Margin="0,0,0,8" Cursor="Hand"/>
+                </Grid>
+
+                <!-- قسم الصلاحيات: العنوان أولاً ثم البحث وإضافة صلاحية وتحديد الكل والعداد ثم قائمة الصلاحيات -->
+                <Border Grid.Row="1" BorderBrush="#FFCBD5E1" BorderThickness="1" CornerRadius="10" Background="#FFFAFAFA" Padding="10">
+                    <DockPanel LastChildFill="True">
+                        <!-- 1. عنوان قسم الصلاحيات في الأول -->
+                        <Border DockPanel.Dock="Top"
+                                Background="#FFEFF6FF"
+                                BorderBrush="#FFBFDBFE"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="10,7"
+                                Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="صلاحيات الدور الوظيفي" FontSize="13" FontWeight="Bold" Foreground="#FF1E3A8A"/>
+                                <TextBlock Text="اختر الصلاحيات التي سيحصل عليها المستخدمون المرتبطون بهذا الدور" FontSize="11.5" Foreground="#FF475569" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 2. شريط البحث وإضافة صلاحية جديدة وتحديد الكل وعداد المحددة -->
+                        <Border DockPanel.Dock="Top"
+                                Background="#FFFFFFFF"
+                                BorderBrush="#FFE2E8F0"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="10,6"
+                                Margin="0,0,0,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Grid Grid.Column="0">
+                                    <TextBox x:Name="txtSearchPermissions" Style="{StaticResource ModernTextBox}" Height="32" FontSize="12"
+                                             TextChanged="TxtSearchPermissions_TextChanged"/>
+                                    <TextBlock Text="ابحث باسم الصلاحية أو كودها البرمجي..."
+                                               Foreground="#FF94A3B8" FontSize="11.5"
+                                               IsHitTestVisible="False" VerticalAlignment="Center" Margin="10,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Text, ElementName=txtSearchPermissions}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+
+                               
+                                <CheckBox x:Name="chkSelectAllPermissions" Grid.Column="4" Content="تحديد الكل" VerticalAlignment="Center"
+                                          FontSize="12" FontWeight="Bold" Foreground="#FF1E40AF" Cursor="Hand"
+                                          Click="ChkSelectAllPermissions_Click"/>
+
+                                <Border Grid.Column="6" Background="#FFE0F2FE" CornerRadius="6" Padding="8,4" VerticalAlignment="Center">
+                                    <TextBlock x:Name="lblSelectedPermissionsCount" Text="المحددة: 0" FontSize="11.5" FontWeight="Bold" Foreground="#FF0369A1"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- 3. قائمة الصلاحيات المتجاوبة -->
+                        <ListBox x:Name="lstPermissions"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 HorizontalContentAlignment="Stretch"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="3" VerticalAlignment="Top"/>
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <ContentPresenter Margin="4"/>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="10,8" CornerRadius="8" Background="White" BorderBrush="#FFE2E8F0" BorderThickness="1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <CheckBox Grid.Column="0"
+                                                      IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      Cursor="Hand" VerticalContentAlignment="Center"
+                                                      Click="PermissionCheckBox_Click">
+                                                <StackPanel Margin="6,0,6,0">
+                                                    <TextBlock Text="{Binding PermissionName}" FontSize="12.5" FontWeight="Bold" Foreground="#FF1E293B" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding PermissionCode}" FontSize="11" Foreground="#FF64748B" TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </CheckBox>
+
+                                            <Border Grid.Column="1"
+                                                    Background="#FFF1F5F9"
+                                                    BorderBrush="#FFE2E8F0"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6"
+                                                    Padding="6,2"
+                                                    VerticalAlignment="Top">
+                                                <TextBlock Text="صلاحية" FontSize="10.5" FontWeight="SemiBold" Foreground="#FF475569"/>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+
+                <!-- أزرار الحفظ والإلغاء -->
+                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                    <Button x:Name="btnSave" Content="💾 حفظ البيانات" Style="{StaticResource PrimaryButton}" Margin="0,0,10,0" Click="BtnSave_Click"/>
+
+                    <Button x:Name="btnCancel" Content="إلغاء" Height="38" Padding="18,0" Cursor="Hand"
+                            Background="#FFF1F5F9" Foreground="#FF475569" BorderBrush="#FFCBD5E1" BorderThickness="1" Click="BtnCancel_Click">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="8"/>
+                            </Style>
+                        </Button.Resources>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -62,60 +62,37 @@ GO
 --GO
 --SET IDENTITY_INSERT Users OFF;
 --GO
+-- ==========================================================
+-- 5. ÃœÊ· «·„” Œœ„Ì‰ (Users)
+-- ==========================================================
+SET IDENTITY_INSERT Users ON;
 
 DECLARE @Hash123456 VARCHAR(64) = LOWER(CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', CAST('123456' AS VARCHAR(100))), 2));
 DECLARE @Hash1234   VARCHAR(64) = LOWER(CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', CAST('1234'   AS VARCHAR(100))), 2));
 
-SET IDENTITY_INSERT Users ON;
-
 -- 1. admin (ﬂ·„… «·”—: 123456)
 IF EXISTS (SELECT 1 FROM Users WHERE UserID = 1)
-    UPDATE Users SET Username = 'admin', PasswordHash = @Hash123456, RoleID = 1, IsActive = 1 WHERE UserID = 1;
+    UPDATE Users SET EmployeeID = 1, Username = 'admin', PasswordHash = @Hash123456, RoleID = 1, IsActive = 1 WHERE UserID = 1;
 ELSE
     INSERT INTO Users (UserID, EmployeeID, Username, PasswordHash, RoleID, IsActive)
     VALUES (1, 1, 'admin', @Hash123456, 1, 1);
 
 -- 2. accountant (ﬂ·„… «·”—: 123456)
 IF EXISTS (SELECT 1 FROM Users WHERE UserID = 2)
-    UPDATE Users SET Username = 'accountant', PasswordHash = @Hash123456, RoleID = 2, IsActive = 1 WHERE UserID = 2;
+    UPDATE Users SET EmployeeID = 2, Username = 'accountant', PasswordHash = @Hash123456, RoleID = 2, IsActive = 1 WHERE UserID = 2;
 ELSE
     INSERT INTO Users (UserID, EmployeeID, Username, PasswordHash, RoleID, IsActive)
     VALUES (2, 2, 'accountant', @Hash123456, 2, 1);
 
 -- 3. reception (ﬂ·„… «·”—: 123456)
 IF EXISTS (SELECT 1 FROM Users WHERE UserID = 3)
-    UPDATE Users SET Username = 'reception', PasswordHash = @Hash123456, RoleID = 3, IsActive = 1 WHERE UserID = 3;
+    UPDATE Users SET EmployeeID = 3, Username = 'reception', PasswordHash = @Hash123456, RoleID = 3, IsActive = 1 WHERE UserID = 3;
 ELSE
     INSERT INTO Users (UserID, EmployeeID, Username, PasswordHash, RoleID, IsActive)
     VALUES (3, 3, 'reception', @Hash123456, 3, 1);
 
-
+SET IDENTITY_INSERT Users OFF;
 GO
-
--- ==========================================================
--- 6. ÃœÊ· «·⁄„·«¡ (Customers)
--- ==========================================================
-SET IDENTITY_INSERT Customers ON;
-GO
-INSERT INTO Customers (CustomerID, FirstName, SecondName, ThirdName, LastName, IdentityNumber, Phone, Address) VALUES 
-(1, 'Ahmed', 'Nasser', 'Mohammed', 'Al-Omari', '01020304050', '771112233', '’⁄Ê«‰ - ’‰⁄«¡'),
-(2, 'Sultan', 'Abdulaziz', 'Ali', 'Al-Dais', '09080706050', '733445566', 'Õœ… - ’‰⁄«¡');
-GO
-SET IDENTITY_INSERT Customers OFF;
-GO
-
--- ==========================================================
--- 7. ÃœÊ· «·ﬁ«⁄«  (Halls)
--- ==========================================================
-SET IDENTITY_INSERT Halls ON;
-GO
-INSERT INTO Halls (HallID, HallName, Capacity, DefaultHourlyRate, IsActive, Description) VALUES 
-(1, 'ﬁ«⁄… «·”»⁄Ì‰ «·ﬂ»—Ï', 500, 150.00, 1, 'ﬁ«⁄… „ÃÂ“… »«·ﬂ«„· ··√⁄—«” Ê«·„ƒ „—«  «·ﬂ»—Ï'),
-(2, 'ﬁ«⁄… «·√“· «·„·ﬂÌ…', 300, 100.00, 1, 'ﬁ«⁄… ›Œ„… Ê„„Ì“… ··ŒÿÊ»… Ê«·„‰«”»«  «·„ Ê”ÿ…');
-GO
-SET IDENTITY_INSERT Halls OFF;
-GO
-
 -- ==========================================================
 -- 8. ÃœÊ· √‰Ê«⁄ «·„‰«”»«  (EventTypes)
 -- ==========================================
@@ -211,3 +188,33 @@ GO
 
 
 
+
+
+
+
+
+
+
+
+
+USE [VenueMasterProDB];
+GO
+
+-- 1. ≈÷«›… «·’·«ÕÌ«  «·‹ 3 «·ÃœÌœ…
+SET IDENTITY_INSERT dbo.Permissions ON;
+GO
+INSERT INTO dbo.Permissions (PermissionID, PermissionName, PermissionCode, Description, IsActive) VALUES 
+(8, '≈œ«—… «·ﬁ«⁄«  Ê«·Œœ„« ', 'HALLS_SERVICES_MANAGE', '≈÷«›… Ê ⁄œÌ· «·ﬁ«⁄« ° √‰„«ÿ «·›—‘° Ê«·Œœ„«  «·≈÷«›Ì… Ê√”⁄«—Â«', 1),
+(9, '≈œ«—… «·√’Ê· Ê«· ÃÂÌ“« ', 'ASSETS_MANAGE', '≈œ«—… „Œ“Ê‰ «·ﬁ«⁄… „‰ «·ﬂ—«”Ì Ê«·ÿ«Ê·«  Ê«·„⁄œ«  Ê„ «»⁄… «· ·›Ì« ', 1),
+(10, '≈œ«—… «·„” Œœ„Ì‰ Ê«·’·«ÕÌ« ', 'USERS_ROLES_MANAGE', '≈‰‘«¡ Ê ⁄œÌ· Õ”«»«  «·„” Œœ„Ì‰ Ê ⁄ÌÌ‰ «·√œÊ«— Ê«·’·«ÕÌ« ', 1);
+GO
+SET IDENTITY_INSERT dbo.Permissions OFF;
+GO
+
+-- 2. —»ÿ «·’·«ÕÌ«  «·ÃœÌœ… »«·√œÊ«— «·„‰«”»…
+INSERT INTO dbo.RolePermissions (RoleID, PermissionID) VALUES 
+-- Admin (RoleID = 1): Ì√Œ– Ã„Ì⁄ «·’·«ÕÌ«  «·ÃœÌœ… (8, 9, 10)
+(1, 8), (1, 9), (1, 10),
+-- Receptionist (RoleID = 3): Ì√Œ– ’·«ÕÌ… „ «»⁄… «·√’Ê· Ê«· ÃÂÌ“«  (9) √À‰«¡  ”·Ì„ Ê«” ·«„ «·ﬁ«⁄…
+(3, 9);
+GO

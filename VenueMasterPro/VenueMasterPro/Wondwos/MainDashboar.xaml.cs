@@ -10,6 +10,12 @@ namespace VenueMasterPro
     {
         private Button _currentActiveButton = null;
 
+        private static readonly Brush ActiveBackgroundBrush =
+            new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFDBEAFE"));
+
+        private static readonly Brush ActiveForegroundBrush =
+            new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FF1E3A8A"));
+
         public MainDashboard()
         {
             InitializeComponent();
@@ -22,10 +28,9 @@ namespace VenueMasterPro
         {
             if (btnAddUser != null)
             {
-                if (clsUserSession.HasPermission("USERS_VIEW"))
-                    btnAddUser.Visibility = Visibility.Visible;
-                else
-                    btnAddUser.Visibility = Visibility.Collapsed;
+                btnAddUser.Visibility = clsUserSession.HasPermission("USERS_VIEW")
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
             }
         }
 
@@ -48,8 +53,6 @@ namespace VenueMasterPro
 
         private void HighlightActiveButton(Button clickedButton)
         {
-            var brushConverter = new BrushConverter();
-
             if (_currentActiveButton != null)
             {
                 _currentActiveButton.ClearValue(BackgroundProperty);
@@ -59,8 +62,8 @@ namespace VenueMasterPro
             _currentActiveButton = clickedButton;
             if (_currentActiveButton != null)
             {
-                _currentActiveButton.Background = (Brush)brushConverter.ConvertFrom("#FFDBEAFE");
-                _currentActiveButton.Foreground = (Brush)brushConverter.ConvertFrom("#FF1E3A8A");
+                _currentActiveButton.Background = ActiveBackgroundBrush;
+                _currentActiveButton.Foreground = ActiveForegroundBrush;
             }
         }
 
@@ -138,14 +141,18 @@ namespace VenueMasterPro
 
         private void BtnEditAccount_Click(object sender, RoutedEventArgs e)
         {
-            MainContentArea.Content = new ucUsersManagement(clsUserSession.CurrentUserID);
+            ucUsersManagement editUserView = new ucUsersManagement(clsUserSession.CurrentUserID);
+            MainContentArea.Content = editUserView;
             HighlightActiveButton(sender as Button);
         }
 
-        private void HeaderGrid_MouseDown(object sender, MouseButtonEventArgs e)
+        private void BtnEmployees_Click(object sender, RoutedEventArgs e)
         {
-            if (e.LeftButton == MouseButtonState.Pressed)
-                DragMove();
+            if (!_CanOpenScreen("EMPLOYEES_VIEW", "إدارة الموظفين"))
+                return;
+
+            MainContentArea.Content = new ucEmployeesManagement();
+            HighlightActiveButton(sender as Button);
         }
 
         private void BtnMinimize_Click(object sender, RoutedEventArgs e)
@@ -163,15 +170,69 @@ namespace VenueMasterPro
             this.Close();
         }
 
-        ////////////////////
-
-        private void BtnEmployees_Click(object sender, RoutedEventArgs e)
+        private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            if (!_CanOpenScreen("EMPLOYEES_VIEW", "إدارة الموظفين"))
+            // ضبط أبعاد النافذة لتتناسب مع مقاس شاشة اللابتوب المتاحة
+            var workArea = SystemParameters.WorkArea;
+            this.Width = workArea.Width * 0.92;
+            this.Height = workArea.Height * 0.92;
+            this.Left = workArea.Left + (workArea.Width - this.Width) / 2;
+            this.Top = workArea.Top + (workArea.Height - this.Height) / 2;
+        }
+
+        private void BtnMaximize_Click(object sender, RoutedEventArgs e)
+        {
+            if (this.WindowState == WindowState.Maximized)
+            {
+                this.WindowState = WindowState.Normal;
+                RootGrid.Margin = new Thickness(10);
+                MainWindowBorder.CornerRadius = new CornerRadius(16);
+                btnMaximize.Content = "🗖";
+            }
+            else
+            {
+                // منع النافذة من تغطية شريط المهام عند التكبير مع WindowStyle=None
+                this.MaxHeight = SystemParameters.WorkArea.Height + 12;
+                this.MaxWidth = SystemParameters.WorkArea.Width + 12;
+                this.WindowState = WindowState.Maximized;
+                RootGrid.Margin = new Thickness(0);
+                MainWindowBorder.CornerRadius = new CornerRadius(0);
+                btnMaximize.Content = "🗗";
+            }
+        }
+
+        private void HeaderGrid_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton == MouseButton.Left)
+            {
+                // النقر المزدوج للتكبير أو الاستعادة
+                if (e.ClickCount == 2)
+                {
+                    BtnMaximize_Click(sender, e);
+                }
+                else if (this.WindowState == WindowState.Normal)
+                {
+                    this.DragMove();
+                }
+            }
+        }
+
+
+        private void BtnCustomers_Click(object sender, RoutedEventArgs e)
+        {
+            if (!_CanOpenScreen("CUSTOMERS_VIEW", "إدارة العملاء"))
                 return;
 
-            MainContentArea.Content = new ucEmployeesManagement();
-            HighlightActiveButton(sender as Button);
+            ucCustomersManagement customersView = new ucCustomersManagement(false);
+            customersView.OnClose = (hasChanges) =>
+            {
+                LoadDefaultDashboard();
+            };
+
+            MainContentArea.Content = customersView;
+            HighlightActiveButton(btnCustomers);
         }
+
+
     }
 }

@@ -332,3 +332,97 @@ BEGIN
     FROM deleted D;
 END
 GO
+
+
+
+
+
+--- customers 
+
+
+USE [VenueMasterProDB];
+GO
+
+--  ”ÃÌ· ≈÷«›… ⁄„Ì· ÃœÌœ
+CREATE OR ALTER TRIGGER [dbo].[trg_Customers_AfterInsert]
+ON [dbo].[Customers]
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @CurrentUserID INT = ISNULL(TRY_CAST(SESSION_CONTEXT(N'CurrentUserID') AS INT), 1);
+
+    INSERT INTO [dbo].[AuditLogs]
+        (UserID, TableName, RecordID, ActionType, OldValues, NewValues, Notes)
+    SELECT
+        @CurrentUserID,
+        'Customers',
+        CAST(I.CustomerID AS VARCHAR(100)),
+        'INSERT',
+        NULL,
+        N'«·«”„: ' + [dbo].[fn_Customers_GetFullName](I.FirstName, I.SecondName, I.ThirdName, I.LastName) +
+        N' | «·Â« ›: ' + CAST(I.Phone AS NVARCHAR(30)) +
+        N' | «·ÂÊÌ…: ' + ISNULL(CAST(I.IdentityNumber AS NVARCHAR(50)), N'€Ì— „Õœœ') +
+        N' | «·⁄‰Ê«‰: ' + ISNULL(I.Address, N'€Ì— „Õœœ'),
+        N' „  ≈÷«›… ⁄„Ì· ÃœÌœ'
+    FROM inserted I;
+END
+GO
+
+--  ”ÃÌ·  ⁄œÌ· »Ì«‰«  ⁄„Ì·
+CREATE OR ALTER TRIGGER [dbo].[trg_Customers_AfterUpdate]
+ON [dbo].[Customers]
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @CurrentUserID INT = ISNULL(TRY_CAST(SESSION_CONTEXT(N'CurrentUserID') AS INT), 1);
+
+    INSERT INTO [dbo].[AuditLogs]
+        (UserID, TableName, RecordID, ActionType, OldValues, NewValues, Notes)
+    SELECT
+        @CurrentUserID,
+        'Customers',
+        CAST(I.CustomerID AS VARCHAR(100)),
+        'UPDATE',
+        N'«·«”„: ' + [dbo].[fn_Customers_GetFullName](D.FirstName, D.SecondName, D.ThirdName, D.LastName) +
+        N' | «·Â« ›: ' + CAST(D.Phone AS NVARCHAR(30)) +
+        N' | «·ÂÊÌ…: ' + ISNULL(CAST(D.IdentityNumber AS NVARCHAR(50)), N'€Ì— „Õœœ') +
+        N' | «·⁄‰Ê«‰: ' + ISNULL(D.Address, N'€Ì— „Õœœ'),
+        N'«·«”„: ' + [dbo].[fn_Customers_GetFullName](I.FirstName, I.SecondName, I.ThirdName, I.LastName) +
+        N' | «·Â« ›: ' + CAST(I.Phone AS NVARCHAR(30)) +
+        N' | «·ÂÊÌ…: ' + ISNULL(CAST(I.IdentityNumber AS NVARCHAR(50)), N'€Ì— „Õœœ') +
+        N' | «·⁄‰Ê«‰: ' + ISNULL(I.Address, N'€Ì— „Õœœ'),
+        N' „  ⁄œÌ· »Ì«‰«  «·⁄„Ì·'
+    FROM inserted I
+    INNER JOIN deleted D ON I.CustomerID = D.CustomerID;
+END
+GO
+
+--  ”ÃÌ· Õ–› ⁄„Ì·
+CREATE OR ALTER TRIGGER [dbo].[trg_Customers_AfterDelete]
+ON [dbo].[Customers]
+AFTER DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @CurrentUserID INT = ISNULL(TRY_CAST(SESSION_CONTEXT(N'CurrentUserID') AS INT), 1);
+
+    INSERT INTO [dbo].[AuditLogs]
+        (UserID, TableName, RecordID, ActionType, OldValues, NewValues, Notes)
+    SELECT
+        @CurrentUserID,
+        'Customers',
+        CAST(D.CustomerID AS VARCHAR(100)),
+        'DELETE',
+        N'«·«”„: ' + [dbo].[fn_Customers_GetFullName](D.FirstName, D.SecondName, D.ThirdName, D.LastName) +
+        N' | «·Â« ›: ' + CAST(D.Phone AS NVARCHAR(30)) +
+        N' | «·ÂÊÌ…: ' + ISNULL(CAST(D.IdentityNumber AS NVARCHAR(50)), N'€Ì— „Õœœ'),
+        NULL,
+        N' „ Õ–› »Ì«‰«  «·⁄„Ì·'
+    FROM deleted D;
+END
+GO

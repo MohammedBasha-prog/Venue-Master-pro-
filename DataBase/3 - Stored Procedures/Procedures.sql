@@ -721,3 +721,188 @@ BEGIN
 END
 GO
 
+
+
+
+
+USE [VenueMasterProDB];
+GO
+
+-- ÌáÈ ÌãíÚ ÇáÚãáÇÁ
+CREATE OR ALTER PROCEDURE [dbo].[sp_Customers_GetAll]
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        CustomerID,
+        FirstName,
+        SecondName,
+        ThirdName,
+        LastName,
+        FullName,
+        IdentityNumber,
+        Phone,
+        Address,
+        CreatedDate,
+        BookingsCount
+    FROM [dbo].[vw_CustomersDetails]
+    ORDER BY CustomerID DESC;
+END
+GO
+
+
+-- ÌáÈ ÈíÇäÇÊ Úãíá ÍÓÈ ÇáãÚÑÝ
+CREATE OR ALTER PROCEDURE [dbo].[sp_Customers_GetByID]
+    @CustomerID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        CustomerID,
+        FirstName,
+        SecondName,
+        ThirdName,
+        LastName,
+        [dbo].[fn_Customers_GetFullName](FirstName, SecondName, ThirdName, LastName) AS FullName,
+        IdentityNumber,
+        Phone,
+        Address,
+        CreatedDate
+    FROM [dbo].[Customers]
+    WHERE CustomerID = @CustomerID;
+END
+GO
+
+-- ÅÖÇÝÉ Úãíá ÌÏíÏ
+CREATE OR ALTER PROCEDURE [dbo].[sp_Customers_Insert]
+    @FirstName       NVARCHAR(50),
+    @SecondName      NVARCHAR(50),
+    @ThirdName       NVARCHAR(50) = NULL,
+    @LastName        NVARCHAR(50),
+    @IdentityNumber  VARCHAR(50) = NULL,
+    @Phone           VARCHAR(20),
+    @Address         NVARCHAR(255) = NULL,
+    @NewCustomerID   INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @NewCustomerID = -1;
+
+    BEGIN TRY
+        SET @ThirdName = NULLIF(LTRIM(RTRIM(@ThirdName)), N'');
+        SET @IdentityNumber = NULLIF(LTRIM(RTRIM(@IdentityNumber)), '');
+        SET @Address = NULLIF(LTRIM(RTRIM(@Address)), N'');
+
+        IF [dbo].[fn_Customers_IsIdentityExistsForInsert](@IdentityNumber) = 1
+        BEGIN
+            RAISERROR(N'ÑÞã ÇáåæíÉ ãÓÌá áÚãíá ÂÎÑ ãÓÈÞÇð.', 16, 1);
+            RETURN;
+        END
+
+        IF [dbo].[fn_Customers_IsPhoneExistsForInsert](@Phone) = 1
+        BEGIN
+            RAISERROR(N'ÑÞã ÇáåÇÊÝ ãÓÌá áÚãíá ÂÎÑ ãÓÈÞÇð.', 16, 1);
+            RETURN;
+        END
+
+        INSERT INTO [dbo].[Customers]
+            (FirstName, SecondName, ThirdName, LastName, IdentityNumber, Phone, Address)
+        VALUES
+            (@FirstName, @SecondName, @ThirdName, @LastName, @IdentityNumber, @Phone, @Address);
+
+        SET @NewCustomerID = SCOPE_IDENTITY();
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END
+GO
+
+
+-- ÊÚÏíá ÈíÇäÇÊ Úãíá
+CREATE OR ALTER PROCEDURE [dbo].[sp_Customers_Update]
+    @CustomerID      INT,
+    @FirstName       NVARCHAR(50),
+    @SecondName      NVARCHAR(50),
+    @ThirdName       NVARCHAR(50) = NULL,
+    @LastName        NVARCHAR(50),
+    @IdentityNumber  VARCHAR(50) = NULL,
+    @Phone           VARCHAR(20),
+    @Address         NVARCHAR(255) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        IF NOT EXISTS (SELECT 1 FROM [dbo].[Customers] WHERE CustomerID = @CustomerID)
+        BEGIN
+            RAISERROR(N'ÇáÚãíá ÇáãÍÏÏ ÛíÑ ãæÌæÏ.', 16, 1);
+            RETURN;
+        END
+
+        SET @ThirdName = NULLIF(LTRIM(RTRIM(@ThirdName)), N'');
+        SET @IdentityNumber = NULLIF(LTRIM(RTRIM(@IdentityNumber)), '');
+        SET @Address = NULLIF(LTRIM(RTRIM(@Address)), N'');
+
+        IF [dbo].[fn_Customers_IsIdentityExistsForUpdate](@CustomerID, @IdentityNumber) = 1
+        BEGIN
+            RAISERROR(N'ÑÞã ÇáåæíÉ ãÓÌá áÚãíá ÂÎÑ.', 16, 1);
+            RETURN;
+        END
+
+        IF [dbo].[fn_Customers_IsPhoneExistsForUpdate](@CustomerID, @Phone) = 1
+        BEGIN
+            RAISERROR(N'ÑÞã ÇáåÇÊÝ ãÓÌá áÚãíá ÂÎÑ.', 16, 1);
+            RETURN;
+        END
+
+        UPDATE [dbo].[Customers]
+        SET FirstName      = @FirstName,
+            SecondName     = @SecondName,
+            ThirdName      = @ThirdName,
+            LastName       = @LastName,
+            IdentityNumber = @IdentityNumber,
+            Phone          = @Phone,
+            Address        = @Address
+        WHERE CustomerID = @CustomerID;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END
+GO
+
+
+
+-- ÍÐÝ Úãíá (íãäÚ ÇáÍÐÝ ÅÐÇ ßÇä ãÑÊÈØÇð ÈÍÌæÒÇÊ)CREATE OR ALTER PROCEDURE [dbo].[sp_Customers_Delete]
+   CREATE OR ALTER PROCEDURE [dbo].[sp_Customers_Delete]
+    @CustomerID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        IF EXISTS (SELECT 1 FROM [dbo].[Bookings] WHERE CustomerID = @CustomerID)
+        BEGIN
+            RAISERROR(N'áÇ íãßä ÍÐÝ ÇáÚãíá áÇÑÊÈÇØå ÈÍÌæÒÇÊ Ýí ÇáäÙÇã.', 16, 1);
+            RETURN;
+        END
+
+        DELETE FROM [dbo].[Customers]
+        WHERE CustomerID = @CustomerID;
+
+        SELECT @@ROWCOUNT AS RowsAffected;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END
+GO

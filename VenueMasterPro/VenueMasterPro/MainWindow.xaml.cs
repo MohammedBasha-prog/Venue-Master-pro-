@@ -12,6 +12,22 @@ namespace VenueMasterPro
         public MainWindow()
         {
             InitializeComponent();
+            _LoadSavedCredentials();
+        }
+
+        // this function upload  username and pasword if the user chose remeber me 
+        private void _LoadSavedCredentials()
+        {
+            string savedUsername = string.Empty;
+            string savedPassword = string.Empty;
+
+            if (clsGlobal.GetStoredCredential(ref savedUsername, ref savedPassword))
+            {
+                txtUsername.Text = savedUsername;
+                txtPassword.Password = savedPassword;
+                txtVisiblePassword.Text = savedPassword;
+                chkRememberMe.IsChecked = true;
+            }
         }
 
         // قراءة كلمة المرور سواء كانت في حقل PasswordBox أو في حقل النص الظاهر
@@ -86,7 +102,10 @@ namespace VenueMasterPro
             
                 // حفظ الجلسة وتمرير UserID تلقائياً إلى SESSION_CONTEXT
                 clsUserSession.Login(loggedInUser);
-            
+
+                bool rememberMe = chkRememberMe.IsChecked == true;
+                clsGlobal.RememberUsernameAndPassword(username, password, rememberMe);
+
                 // إظهار الصفحة الرئيسية وإغلاق نافذة الدخول
                 MainDashboard dashboard = new MainDashboard();
                 dashboard.Show();

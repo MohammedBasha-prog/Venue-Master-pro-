@@ -9,18 +9,34 @@ namespace VenueMasterPro
 {
     public partial class ucEmployeesManagement : UserControl
     {
-        private clsEmployee _currentEmployee = new clsEmployee();
         private DataTable _dtAllEmployees;
+        private int? _editingEmployeeID = null;
+
+        // بدلاً من كتابة delegate يدوياً، نستخدم Action الجاهز مباشرة:
+        public event Action<object, int> DataBack;
+        public event Action<object> OnBackClicked;
 
         public ucEmployeesManagement()
         {
             InitializeComponent();
         }
 
+        private void BtnBackToUsers_Click(object sender, RoutedEventArgs e)
+        {
+            OnBackClicked?.Invoke(this);
+        }
+
         private void UserControl_Loaded(object sender, RoutedEventArgs e)
         {
-            _LoadEmployeesData();
+            if (FindName("btnBackToUsers") is Button backButton)
+            {
+                backButton.Visibility = (DataBack != null || OnBackClicked != null)
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+
             _ResetForm();
+            _LoadEmployeesData();
         }
 
         private void _LoadEmployeesData()
@@ -30,7 +46,7 @@ namespace VenueMasterPro
                 bool onlyActive = chkOnlyActiveEmployees.IsChecked == true;
                 _dtAllEmployees = clsEmployee.GetAllEmployees(onlyActive);
                 dgvEmployees.ItemsSource = _dtAllEmployees?.DefaultView;
-                lblTotalEmployeesCount.Text = $"إجمالي الموظفين: {_dtAllEmployees?.DefaultView.Count ?? 0}";
+                _ApplySearchFilter();
             }
             catch (Exception ex)
             {
@@ -40,11 +56,28 @@ namespace VenueMasterPro
             }
         }
 
+        private void _ApplySearchFilter()
+        {
+            if (_dtAllEmployees == null)
+            {
+                lblTotalEmployeesCount.Text = "إجمالي الموظفين: 0";
+                return;
+            }
+
+            string filter = txtSearchEmployees.Text?.Trim().Replace("'", "''") ?? string.Empty;
+            _dtAllEmployees.DefaultView.RowFilter = string.IsNullOrEmpty(filter)
+                ? string.Empty
+                : $"FullName LIKE '%{filter}%' OR Phone LIKE '%{filter}%' OR JobTitle LIKE '%{filter}%' OR Department LIKE '%{filter}%'";
+
+            lblTotalEmployeesCount.Text = $"إجمالي الموظفين: {_dtAllEmployees.DefaultView.Count}";
+        }
+
         private void _ResetForm()
         {
-            _currentEmployee = new clsEmployee();
-            lblFormTitle.Text = "➕ إضافة موظف جديد";
+            _editingEmployeeID = null;
             lblEmployeeID.Text = "[جديد]";
+            lblFormTitle.Text = "📝 بيانات الموظف (إضافة جديد)";
+
             txtFirstName.Clear();
             txtSecondName.Clear();
             txtThirdName.Clear();
@@ -55,36 +88,105 @@ namespace VenueMasterPro
             txtBaseSalary.Text = "0";
             dpHireDate.SelectedDate = DateTime.Today;
             chkIsActive.IsChecked = true;
-            btnSave.Content = "💾 حفظ البيانات";
-            txtFirstName.Focus();
         }
 
-        private void _LoadEmployeeForEdit(int employeeID)
+        private void _PopulateFormFromRow(DataRowView row)
         {
-            clsEmployee emp = clsEmployee.Find(employeeID);
-            if (emp == null)
+            if (row == null) return;
+
+            _editingEmployeeID = Convert.ToInt32(row["EmployeeID"]);
+            lblEmployeeID.Text = _editingEmployeeID.Value.ToString();
+            lblFormTitle.Text = $"✏️ تعديل بيانات الموظف (#{_editingEmployeeID.Value})";
+
+            txtFirstName.Text = _GetColumnString(row, "FirstName");
+            txtSecondName.Text = _GetColumnString(row, "SecondName");
+            txtThirdName.Text = _GetColumnString(row, "ThirdName");
+            txtLastName.Text = _GetColumnString(row, "LastName");
+            txtJobTitle.Text = _GetColumnString(row, "JobTitle");
+            txtDepartment.Text = _GetColumnString(row, "Department");
+            txtPhone.Text = _GetColumnString(row, "Phone");
+
+            if (row.Row.Table.Columns.Contains("BaseSalary") &&
+                decimal.TryParse(row["BaseSalary"]?.ToString(), out decimal salary))
             {
-                MessageBox.Show("لم يتم العثور على الموظف المطلوب!",
-                    "تنبيه", MessageBoxButton.OK, MessageBoxImage.Warning);
-                _LoadEmployeesData();
-                return;
+                txtBaseSalary.Text = salary.ToString("0.##");
+            }
+            else
+            {
+                txtBaseSalary.Text = "0";
             }
 
-            _currentEmployee = emp;
-            lblFormTitle.Text = "✏️ تعديل بيانات الموظف";
-            lblEmployeeID.Text = _currentEmployee.EmployeeID.ToString();
-            txtFirstName.Text = _currentEmployee.FirstName;
-            txtSecondName.Text = _currentEmployee.SecondName;
-            txtThirdName.Text = _currentEmployee.ThirdName;
-            txtLastName.Text = _currentEmployee.LastName;
-            txtJobTitle.Text = _currentEmployee.JobTitle;
-            txtDepartment.Text = _currentEmployee.Department;
-            txtPhone.Text = _currentEmployee.Phone;
-            txtBaseSalary.Text = _currentEmployee.BaseSalary.ToString("0.##");
-            dpHireDate.SelectedDate = _currentEmployee.HireDate;
-            chkIsActive.IsChecked = _currentEmployee.IsActive;
-            btnSave.Content = "💾 تحديث البيانات";
-            txtFirstName.Focus();
+            if (row.Row.Table.Columns.Contains("HireDate") &&
+                DateTime.TryParse(row["HireDate"]?.ToString(), out DateTime hireDate))
+            {
+                dpHireDate.SelectedDate = hireDate;
+            }
+            else
+            {
+                dpHireDate.SelectedDate = DateTime.Today;
+            }
+
+            if (row.Row.Table.Columns.Contains("IsActive") &&
+                bool.TryParse(row["IsActive"]?.ToString(), out bool isActive))
+            {
+                chkIsActive.IsChecked = isActive;
+            }
+            else
+            {
+                chkIsActive.IsChecked = true;
+            }
+        }
+
+        private string _GetColumnString(DataRowView row, string columnName)
+        {
+            return row.Row.Table.Columns.Contains(columnName)
+                ? row[columnName]?.ToString() ?? string.Empty
+                : string.Empty;
+        }
+
+        private bool _ValidateInput(out decimal baseSalary)
+        {
+            baseSalary = 0;
+
+            if (string.IsNullOrWhiteSpace(txtFirstName.Text) ||
+                string.IsNullOrWhiteSpace(txtSecondName.Text) ||
+                string.IsNullOrWhiteSpace(txtLastName.Text))
+            {
+                MessageBox.Show("يرجى إدخال الاسم الأول والثاني واللقب.",
+                    "بيانات ناقصة", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtJobTitle.Text) ||
+                string.IsNullOrWhiteSpace(txtDepartment.Text))
+            {
+                MessageBox.Show("يرجى إدخال المسمى الوظيفي والقسم.",
+                    "بيانات ناقصة", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtPhone.Text))
+            {
+                MessageBox.Show("يرجى إدخال رقم الهاتف.",
+                    "بيانات ناقصة", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
+            }
+
+            if (!decimal.TryParse(txtBaseSalary.Text.Trim(), out baseSalary) || baseSalary < 0)
+            {
+                MessageBox.Show("يرجى إدخال راتب أساسي صحيح (رقم غير سالب).",
+                    "قيمة غير صحيحة", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
+            }
+
+            if (!dpHireDate.SelectedDate.HasValue)
+            {
+                MessageBox.Show("يرجى تحديد تاريخ التعيين.",
+                    "بيانات ناقصة", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
+            }
+
+            return true;
         }
 
         private DataRowView _GetRowFromButton(object sender)
@@ -98,78 +200,61 @@ namespace VenueMasterPro
             return dgvEmployees.SelectedItem as DataRowView;
         }
 
+        private void BtnCancel_Click(object sender, RoutedEventArgs e)
+        {
+            _ResetForm();
+        }
+
         private void BtnSave_Click(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtFirstName.Text) ||
-                string.IsNullOrWhiteSpace(txtSecondName.Text) ||
-                string.IsNullOrWhiteSpace(txtLastName.Text))
-            {
-                MessageBox.Show("يرجى إدخال الاسم الأول والثاني واللقب.",
-                    "حقل مطلوب", MessageBoxButton.OK, MessageBoxImage.Warning);
-                txtFirstName.Focus();
+            if (!_ValidateInput(out decimal baseSalary))
                 return;
-            }
-
-            if (string.IsNullOrWhiteSpace(txtJobTitle.Text) || string.IsNullOrWhiteSpace(txtDepartment.Text))
-            {
-                MessageBox.Show("يرجى إدخال المسمى الوظيفي والقسم.",
-                    "حقل مطلوب", MessageBoxButton.OK, MessageBoxImage.Warning);
-                txtJobTitle.Focus();
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(txtPhone.Text))
-            {
-                MessageBox.Show("يرجى إدخال رقم الهاتف.",
-                    "حقل مطلوب", MessageBoxButton.OK, MessageBoxImage.Warning);
-                txtPhone.Focus();
-                return;
-            }
-
-            if (!decimal.TryParse(txtBaseSalary.Text.Trim(), out decimal salary) || salary < 0)
-            {
-                MessageBox.Show("يرجى إدخال قيمة راتب صحيحة.",
-                    "تنبيه", MessageBoxButton.OK, MessageBoxImage.Warning);
-                txtBaseSalary.Focus();
-                return;
-            }
 
             try
             {
-                _currentEmployee.FirstName = txtFirstName.Text.Trim();
-                _currentEmployee.SecondName = txtSecondName.Text.Trim();
-                _currentEmployee.ThirdName = txtThirdName.Text.Trim();
-                _currentEmployee.LastName = txtLastName.Text.Trim();
-                _currentEmployee.JobTitle = txtJobTitle.Text.Trim();
-                _currentEmployee.Department = txtDepartment.Text.Trim();
-                _currentEmployee.Phone = txtPhone.Text.Trim();
-                _currentEmployee.BaseSalary = salary;
-                _currentEmployee.HireDate = dpHireDate.SelectedDate ?? DateTime.Today;
-                _currentEmployee.IsActive = chkIsActive.IsChecked == true;
+                bool isNewEmployee = !_editingEmployeeID.HasValue;
 
-                if (_currentEmployee.Save())
+                clsEmployee employee = _editingEmployeeID.HasValue
+                    ? clsEmployee.Find(_editingEmployeeID.Value) ?? new clsEmployee()
+                    : new clsEmployee();
+
+                employee.FirstName = txtFirstName.Text.Trim();
+                employee.SecondName = txtSecondName.Text.Trim();
+                employee.ThirdName = txtThirdName.Text.Trim();
+                employee.LastName = txtLastName.Text.Trim();
+                employee.JobTitle = txtJobTitle.Text.Trim();
+                employee.Department = txtDepartment.Text.Trim();
+                employee.Phone = txtPhone.Text.Trim();
+                employee.BaseSalary = baseSalary;
+                employee.HireDate = dpHireDate.SelectedDate.Value;
+                employee.IsActive = chkIsActive.IsChecked == true;
+
+                if (employee.Save())
                 {
                     MessageBox.Show("تم حفظ بيانات الموظف بنجاح.",
-                        "نجاح", MessageBoxButton.OK, MessageBoxImage.Information);
-                    _LoadEmployeesData();
+                        "تم", MessageBoxButton.OK, MessageBoxImage.Information);
+
+                    if (isNewEmployee && DataBack != null)
+                    {
+                        DataBack.Invoke(this, employee.EmployeeID);
+                        return;
+                    }
+
                     _ResetForm();
+                    _LoadEmployeesData();
                 }
                 else
                 {
                     MessageBox.Show("تعذر حفظ بيانات الموظف.",
-                        "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
+                        "تنبيه", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
             catch (Exception ex)
             {
                 clsEventLogger.LogError(ex, nameof(BtnSave_Click));
-                MessageBox.Show(ex.Message, "تنبيه من النظام", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show($"حدث خطأ أثناء حفظ البيانات:\n{ex.Message}",
+                    "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
             }
-        }
-
-        private void BtnClear_Click(object sender, RoutedEventArgs e)
-        {
-            _ResetForm();
         }
 
         private void BtnGridEdit_Click(object sender, RoutedEventArgs e)
@@ -178,8 +263,8 @@ namespace VenueMasterPro
             DataRowView row = _GetRowFromButton(sender);
             if (row == null) return;
 
-            int employeeID = Convert.ToInt32(row["EmployeeID"]);
-            _LoadEmployeeForEdit(employeeID);
+            _PopulateFormFromRow(row);
+            txtFirstName.Focus();
         }
 
         private void BtnGridDelete_Click(object sender, RoutedEventArgs e)
@@ -206,9 +291,11 @@ namespace VenueMasterPro
                 {
                     MessageBox.Show("تم تنفيذ العملية بنجاح.",
                         "تم", MessageBoxButton.OK, MessageBoxImage.Information);
-                    _LoadEmployeesData();
-                    if (_currentEmployee != null && _currentEmployee.EmployeeID == employeeID)
+
+                    if (_editingEmployeeID == employeeID)
                         _ResetForm();
+
+                    _LoadEmployeesData();
                 }
                 else
                 {
@@ -226,14 +313,7 @@ namespace VenueMasterPro
 
         private void TxtSearchEmployees_TextChanged(object sender, TextChangedEventArgs e)
         {
-            if (_dtAllEmployees == null) return;
-
-            string filter = txtSearchEmployees.Text.Trim().Replace("'", "''");
-            _dtAllEmployees.DefaultView.RowFilter = string.IsNullOrEmpty(filter)
-                ? string.Empty
-                : $"FullName LIKE '%{filter}%' OR Phone LIKE '%{filter}%' OR JobTitle LIKE '%{filter}%' OR Department LIKE '%{filter}%'";
-
-            lblTotalEmployeesCount.Text = $"إجمالي الموظفين: {_dtAllEmployees.DefaultView.Count}";
+            _ApplySearchFilter();
         }
 
         private void FilterEmployees_Changed(object sender, RoutedEventArgs e)

@@ -103,6 +103,7 @@
 
                 <!-- 6. زر تسجيل الدخول -->
                 <Button Grid.Row="5" Content="تسجيل الدخول" 
+                        IsDefault="True"
                         Background="#FF1E3A8A" Foreground="White" 
                         FontSize="13" FontWeight="SemiBold" Height="42" 
                         Cursor="Hand" Click="BtnLogin_Click">

@@ -84,3 +84,31 @@ FROM [dbo].[Users] U
 INNER JOIN [dbo].[Employees] E ON U.EmployeeID = E.EmployeeID
 INNER JOIN [dbo].[Roles] R ON U.RoleID = R.RoleID;
 GO
+
+
+
+
+-------- CustomesSELECT
+   USE [VenueMasterProDB];
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_CustomersDetails]
+AS
+SELECT
+    C.CustomerID,
+    C.FirstName,
+    C.SecondName,
+    C.ThirdName,
+    C.LastName,
+    [dbo].[fn_Customers_GetFullName](C.FirstName, C.SecondName, C.ThirdName, C.LastName) AS FullName,
+    C.IdentityNumber,
+    C.Phone,
+    C.Address,
+    C.CreatedDate,
+    (
+        SELECT COUNT(1)
+        FROM [dbo].[Bookings] B
+        WHERE B.CustomerID = C.CustomerID
+    ) AS BookingsCount
+FROM [dbo].[Customers] C;
+GO

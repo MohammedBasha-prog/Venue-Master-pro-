@@ -169,23 +169,6 @@ GO
 
 
 
--- «· Õﬁﬁ „‰ √‰ «·„ÊŸ› ·Ì” „— »ÿ« »Õ”«» „” Œœ„ ¬Œ— ⁄‰œ «· ⁄œÌ·
-CREATE OR ALTER FUNCTION [dbo].[fn_Users_IsEmployeeLinkedForUpdate]
-(
-    @UserID     INT,
-    @EmployeeID INT
-)
-RETURNS BIT
-AS
-BEGIN
-    IF EXISTS (SELECT 1 FROM [dbo].[Users] WHERE EmployeeID = @EmployeeID AND UserID <> @UserID)
-        RETURN 1;
-
-    RETURN 0;
-END
-GO
-
-
 
 -- «· Õﬁﬁ „‰ √‰ «·„ÊŸ› ·Ì” „— »ÿ« »Õ”«» „” Œœ„ ¬Œ— ⁄‰œ «· ⁄œÌ·
 CREATE OR ALTER FUNCTION [dbo].[fn_Users_IsEmployeeLinkedForUpdate]
@@ -202,3 +185,134 @@ BEGIN
     RETURN 0;
 END
 GO
+
+
+-- 
+CREATE OR ALTER FUNCTION [dbo].[fn_Users_IsUsernameExistsForUpdate]
+(
+    @UserID   INT,
+    @Username VARCHAR(50)
+)
+RETURNS BIT
+AS
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM [dbo].[Users]
+        WHERE Username = @Username
+          AND UserID <> @UserID
+    )
+        RETURN 1;
+
+    RETURN 0;
+END
+GO
+
+
+
+----------- customers 
+USE [VenueMasterProDB];
+GO
+
+--  Ã„Ì⁄ «·«”„ «·ﬂ«„· ··⁄„Ì·
+CREATE OR ALTER FUNCTION [dbo].[fn_Customers_GetFullName]
+(
+    @FirstName  NVARCHAR(50),
+    @SecondName NVARCHAR(50),
+    @ThirdName  NVARCHAR(50),
+    @LastName   NVARCHAR(50)
+)
+RETURNS NVARCHAR(210)
+AS
+BEGIN
+    RETURN LTRIM(RTRIM(
+        CONCAT_WS(
+            N' ',
+            NULLIF(LTRIM(RTRIM(@FirstName)), N''),
+            NULLIF(LTRIM(RTRIM(@SecondName)), N''),
+            NULLIF(LTRIM(RTRIM(@ThirdName)), N''),
+            NULLIF(LTRIM(RTRIM(@LastName)), N'')
+        )
+	));  
+END
+GO
+
+-- «· Õﬁﬁ „‰  ﬂ—«— —ﬁ„ «·ÂÊÌ… ⁄‰œ «·≈÷«›…
+CREATE OR ALTER FUNCTION [dbo].[fn_Customers_IsIdentityExistsForInsert]
+(
+    @IdentityNumber VARCHAR(50)
+)
+RETURNS BIT
+AS
+BEGIN
+    IF @IdentityNumber IS NULL OR LTRIM(RTRIM(@IdentityNumber)) = ''
+        RETURN 0;
+
+    IF EXISTS (SELECT 1 FROM [dbo].[Customers] WHERE IdentityNumber = @IdentityNumber)
+        RETURN 1;
+
+    RETURN 0;
+END
+GO
+
+-- «· Õﬁﬁ „‰  ﬂ—«— —ﬁ„ «·ÂÊÌ… ⁄‰œ «· ⁄œÌ·
+CREATE OR ALTER FUNCTION [dbo].[fn_Customers_IsIdentityExistsForUpdate]
+(
+    @CustomerID     INT,
+    @IdentityNumber VARCHAR(50)
+)
+RETURNS BIT
+AS
+BEGIN
+    IF @IdentityNumber IS NULL OR LTRIM(RTRIM(@IdentityNumber)) = ''
+        RETURN 0;
+
+    IF EXISTS (
+        SELECT 1
+        FROM [dbo].[Customers]
+        WHERE IdentityNumber = @IdentityNumber
+          AND CustomerID <> @CustomerID  -- «” »⁄œ ”Ã· «·⁄„Ì· «·–Ì ‰ﬁÊ„ » ⁄œÌ·Â Õ«·Ì«
+    )
+        RETURN 1;
+
+    RETURN 0;
+END
+GO
+
+-- «· Õﬁﬁ „‰  ﬂ—«— —ﬁ„ «·Â« › ⁄‰œ «·≈÷«›…
+CREATE OR ALTER FUNCTION [dbo].[fn_Customers_IsPhoneExistsForInsert]
+(
+    @Phone VARCHAR(20)
+)
+RETURNS BIT
+AS
+BEGIN
+    IF EXISTS (SELECT 1 FROM [dbo].[Customers] WHERE Phone = @Phone)
+        RETURN 1;
+
+    RETURN 0;
+END
+GO
+
+-- «· Õﬁﬁ „‰  ﬂ—«— —ﬁ„ «·Â« › ⁄‰œ «· ⁄œÌ·
+CREATE OR ALTER FUNCTION [dbo].[fn_Customers_IsPhoneExistsForUpdate]
+(
+    @CustomerID INT,
+    @Phone      VARCHAR(20)
+)
+RETURNS BIT
+AS
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM [dbo].[Customers]
+        WHERE Phone = @Phone
+          AND CustomerID <> @CustomerID
+    )
+        RETURN 1;
+
+    RETURN 0;
+END
+GO
+
+

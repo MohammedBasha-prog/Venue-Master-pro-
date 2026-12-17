@@ -5,6 +5,18 @@
     <Compile Update="Users control\DashboardView.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="Users control\not used\ucAddEditEmployee.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Users control\ucCustomersManagement.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Users control\ucAddEditRole.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Users control\not used\ucAddEditUser.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="Users control\ucEmployeesManagement.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
